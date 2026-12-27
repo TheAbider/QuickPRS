@@ -6,11 +6,11 @@ Generate and edit Harris XG-100P personality (.PRS) files without Harris RPM sof
 
 > **STATUS: In Development.** This tool is under active development. While the binary format has been extensively reverse-engineered and tested against known-good RPM files, it has NOT been exhaustively tested on all XG-100P hardware revisions and firmware versions. Test on non-critical equipment first.
 
-> **IMPORTANT: This tool does NOT load mission plans onto radios.** QuickPRS generates and edits .PRS personality files. To actually load a personality onto an XG-100P radio, you still need Harris RPM software (for now); the GUI's File > Open in RPM saves the file and opens it in RPM, ready to write. The `quickprs radio` commands are groundwork for reading radios directly over Bluetooth: they find the radio, record RPM's sessions with it and replay a recorded read to test reading without RPM, and never send bytes of their own (see [docs/bluetooth.md](docs/bluetooth.md)).
+> **IMPORTANT: This tool does NOT load mission plans onto radios.** QuickPRS generates and edits .PRS personality files. To actually load a personality onto an XG-100P radio, you still need Harris RPM software (for now); the GUI's File > Open in RPM saves the file and opens it in RPM, ready to write. The `quickprs radio` commands are groundwork for reading radios directly over Bluetooth. They find the radio, record RPM's sessions with it, and replay a recorded read to test reading without RPM. They never send any bytes of their own (see [docs/bluetooth.md](docs/bluetooth.md)).
 
 ## RadioReference Integration
 
-QuickPRS can pull P25 trunked system data directly from [RadioReference.com](https://www.radioreference.com/) and automatically build a complete radio personality — talkgroups, frequencies, IDEN tables, control channels, and WAN config — in a single command.
+QuickPRS can pull P25 trunked system data directly from [RadioReference.com](https://www.radioreference.com/) and automatically build a complete radio personality in a single command: talkgroups, frequencies, IDEN tables, control channels, and WAN config.
 
 ### One-Click Auto Setup (API)
 
@@ -63,14 +63,14 @@ The GUI includes a dedicated RadioReference import wizard (File > Import Wizard)
 - Writes personalities the way RPM does: the .PRS is an MFC archive, and every save rebuilds its class tags and list counts ([format notes](docs/prs-format.md))
 - Refuses to save an edit that breaks the archive structure; `repair` fixes files saved by QuickPRS 1.0.x
 - Create PRS files from scratch or INI config files
-- **RadioReference integration** — auto-setup P25 systems via SOAP API, web scraping, or paste
+- **RadioReference integration**: auto-setup P25 systems via SOAP API, web scraping, or paste
 - Import from scanner formats (CHIRP, Uniden Sentinel, SDRTrunk)
 - P25 conventional channel sets (CSV export and import)
 - 60+ CLI commands for scripting and batch processing
 - Full GUI with tree view, inline editing, drag-and-drop, and RadioReference import wizard; File > Open in RPM hands the personality to Harris RPM to write to the radio
 - Built-in channel templates (MURS, GMRS, FRS, Marine, NOAA, Interop, Public Safety)
 - Built-in list of 28 US P25 systems as a starting point (IDs unverified except where marked: confirm them before programming)
-- Bluetooth groundwork: find a paired radio, record RPM's sessions with it (with a setup check), replay a read, and line a capture up with the .PRS RPM saved to show the protocol's framing (`quickprs radio`)
+- Bluetooth groundwork: find a paired radio, record RPM's sessions with it (with a setup check), replay a read, and compare a capture with the .PRS that RPM saved to work out the protocol's framing (`quickprs radio`)
 - JSON export/import for human-editable radio configs
 - Export to CHIRP CSV, Uniden CSV, SDRTrunk, DSD+, Markdown, INI
 - Merge, clone, and compare PRS files
@@ -137,12 +137,12 @@ Or use the standalone EXEs from [Releases](../../releases) (no Python required):
 
 ### Optional dependencies:
 
-- `sv-ttk` — Modern theme for the GUI
-- `darkdetect` — Auto dark mode detection
-- `windnd` — Drag-and-drop file support (Windows)
-- `zeep` — RadioReference SOAP API access (requires premium subscription)
-- `pyserial` — serial and Bluetooth ports for `quickprs radio`
-- `bleak` — BLE device scan (`quickprs radio scan --ble`)
+- `sv-ttk`: Modern theme for the GUI
+- `darkdetect`: Auto dark mode detection
+- `windnd`: Drag-and-drop file support (Windows)
+- `zeep`: RadioReference SOAP API access (requires premium subscription)
+- `pyserial`: serial and Bluetooth ports for `quickprs radio`
+- `bleak`: BLE device scan (`quickprs radio scan --ble`)
 
 ## CLI Commands
 
@@ -267,12 +267,12 @@ misc.password = 1234
 
 Build with: `quickprs build patrol.ini -o patrol.PRS`
 
-A config file is a recipe, not a copy: `export-config` writes what `build`
-can make (systems with their IDs, frequencies and talkgroups, channels with
-their tones and flags, radio options). `build` makes IDEN tables from the
-frequencies and gives each system its own sets, and other settings take
-their defaults. For a complete copy that imports back byte for byte, use
-`export-json` and `import-json`.
+A config file is a recipe, not a copy. `export-config` writes only what `build`
+can make: systems with their IDs, frequencies, and talkgroups, channels with
+their tones and flags, and radio options. `build` creates the IDEN tables from
+the frequencies and gives each system its own sets. Everything else gets its
+default. For a complete copy that imports back byte for byte, use `export-json`
+and `import-json`.
 
 ## Built-in Templates
 

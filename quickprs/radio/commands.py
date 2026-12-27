@@ -191,11 +191,11 @@ def check_trace(port, stats, address=None, opener=None, wait=5.0,
         return True, [
             f"Check passed: the trace shows {port}'s serial channel to the "
             f"radio opening.",
-            "It cannot show whether Full Packet Logging is on (only large "
+            "It can't tell whether Full Packet Logging is on (only large "
             "packets need it), so make sure you clicked it."]
     acl = stats.acl_packets - acl0
     if stats.packets == packets0:
-        why = (f"the sniffer passed on nothing while {port} was open; look "
+        why = (f"the sniffer sent nothing while {port} was open; look "
                f"for an error in its window")
     elif acl and left_out() - others0 == acl:
         why = (f"the Bluetooth data went to "
@@ -275,8 +275,8 @@ def cmd_radio_sniff(host="127.0.0.1", port=24352, log="session.jsonl",
             for line in lines:
                 print(line)
             print("Now run the operation in RPM, then press Ctrl+C here."
-                  if passed else "The recording goes on: press Ctrl+C, "
-                  "put that right and start again.")
+                  if passed else "Still recording. Press Ctrl+C, "
+                  "fix that, and start again.")
         checker = threading.Thread(target=run_check, daemon=True)
 
     with CaptureWriter(log, note=note) as writer:
@@ -401,5 +401,5 @@ def cmd_radio_analyze(capture_path, extract=None, transcript=None,
         with f:
             f.write(data)
         print(f"\nWrote {len(data):,} bytes of archive to {path} "
-              f"(compare with a .PRS RPM saved before trusting it).")
+              f"(compare it with a .PRS saved by RPM before you trust it).")
     return 0

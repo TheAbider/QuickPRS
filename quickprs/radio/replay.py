@@ -60,8 +60,8 @@ def why_refused(capture):
     if has_personality(sent):
         return "RPM sent a personality in it: it is a write"
     if not has_personality(answers):
-        return ("the radio's answers hold no personality, so it is not a "
-                "read QuickPRS can recognise (a write, activate or remove "
+        return ("the radio's answers contain no personality, so it is not a "
+                "read QuickPRS can recognize (a write, activate or remove "
                 "changes the radio, and is never replayed)")
     if len(sent) > len(answers):
         return (f"RPM sent more than the radio answered ({len(sent):,} "

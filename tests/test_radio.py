@@ -513,7 +513,7 @@ def test_only_reads_are_replayed(tmp_path):
         w.add(RADIO_TO_PC, b"\x06")
     assert "it is a write" in replay.why_refused(
         capture.read_capture(w.path))
-    assert "hold no personality" in replay.why_refused(
+    assert "contain no personality" in replay.why_refused(
         _conversation(tmp_path))
     with capture.CaptureWriter(tmp_path / "big.jsonl") as w:
         w.add(PC_TO_RADIO, b"\x00" * (len(prs) + 1))

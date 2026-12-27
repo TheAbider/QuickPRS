@@ -332,7 +332,7 @@ def test_check_passes_when_the_trace_shows_the_channel_opening():
 
 
 @pytest.mark.parametrize("records, words", [
-    ([], "passed on nothing"),
+    ([], "sent nothing"),
     ([(1.0, RECV, conn_complete(H2, OTHER)),
       (1.1, SENT, acl(H2, conn_req(2, 0x0044))),
       (1.2, SENT, acl(H2, l2cap(0x0045, rfcomm(0, hci.RFCOMM_SABM,
@@ -354,7 +354,7 @@ def test_check_counts_only_what_came_after_the_port_opened():
     """Frames from before the check do not pass it."""
     _, records = session()
     passed, text, _, _ = _check([], before=records[:5])
-    assert not passed and "passed on nothing" in text
+    assert not passed and "sent nothing" in text
 
 
 def test_check_when_the_port_will_not_open():
