@@ -301,29 +301,29 @@ class QuickPRSApp:
         toolbar = ttk.Frame(self.root, padding=2)
         toolbar.pack(side=tk.TOP, fill=tk.X)
 
-        ttk.Button(toolbar, text="Open", command=self.open_file,
-                    width=8).pack(side=tk.LEFT, padx=2)
-        ttk.Button(toolbar, text="Save", command=self.save_file,
-                    width=8).pack(side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="Open", command=self.open_file).pack(
+            side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="Save", command=self.save_file).pack(
+            side=tk.LEFT, padx=2)
 
         ttk.Separator(toolbar, orient=tk.VERTICAL).pack(
             side=tk.LEFT, fill=tk.Y, padx=4)
 
-        ttk.Button(toolbar, text="Validate", command=self.validate,
-                    width=10).pack(side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="Validate", command=self.validate).pack(
+            side=tk.LEFT, padx=2)
 
         # Quick-add section
         ttk.Separator(toolbar, orient=tk.VERTICAL).pack(
             side=tk.LEFT, fill=tk.Y, padx=4)
 
-        ttk.Button(toolbar, text="+ System", command=self._quick_add_system,
-                    width=10).pack(side=tk.LEFT, padx=2)
-        ttk.Button(toolbar, text="+ TGs", command=self._quick_add_talkgroups,
-                    width=8).pack(side=tk.LEFT, padx=2)
-        ttk.Button(toolbar, text="+ Channels", command=self._quick_add_channels,
-                    width=10).pack(side=tk.LEFT, padx=2)
-        ttk.Button(toolbar, text="Templates", command=self.add_template_channels,
-                    width=10).pack(side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="+ System", command=self._quick_add_system).pack(
+            side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="+ TGs", command=self._quick_add_talkgroups).pack(
+            side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="+ Channels", command=self._quick_add_channels).pack(
+            side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="Templates", command=self.add_template_channels).pack(
+            side=tk.LEFT, padx=2)
 
         # Context-aware dynamic button (changes based on tree selection)
         ttk.Separator(toolbar, orient=tk.VERTICAL).pack(
@@ -337,15 +337,18 @@ class QuickPRSApp:
         ttk.Separator(toolbar, orient=tk.VERTICAL).pack(
             side=tk.LEFT, fill=tk.Y, padx=4)
 
-        ttk.Button(toolbar, text="Import Wizard", command=self._show_import_wizard,
-                    width=14).pack(side=tk.LEFT, padx=2)
-        ttk.Button(toolbar, text="Import RR", command=self._quick_import_rr,
-                    width=10).pack(side=tk.LEFT, padx=2)
-        ttk.Button(toolbar, text="Import CSV", command=self.import_csv,
-                    width=10).pack(side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="Import Wizard", command=self._show_import_wizard).pack(
+            side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="Import RR", command=self._quick_import_rr).pack(
+            side=tk.LEFT, padx=2)
+        ttk.Button(toolbar, text="Import CSV", command=self.import_csv).pack(
+            side=tk.LEFT, padx=2)
 
-        ttk.Separator(toolbar, orient=tk.VERTICAL).pack(
-            side=tk.LEFT, fill=tk.Y, padx=4)
+        self._toolbar = toolbar
+        self._toolbar_end = ttk.Separator(toolbar, orient=tk.VERTICAL)
+        self._toolbar_end.pack(side=tk.LEFT, fill=tk.Y, padx=4)
+        for part in (toolbar, self._toolbar_end):
+            part.bind("<Configure>", self._fit_toolbar)
 
         # File path label
         self.file_label = ttk.Label(toolbar, text="No file loaded",
@@ -355,6 +358,19 @@ class QuickPRSApp:
         # Right side - capacity indicator
         self._capacity_label = ttk.Label(toolbar, text="")
         self._capacity_label.pack(side=tk.RIGHT, padx=8)
+
+    def _fit_toolbar(self, event=None):
+        """Show the capacity and the file name only where they fit whole
+        (the title bar has the file name too)."""
+        room = (self._toolbar.winfo_width() - self._toolbar_end.winfo_x()
+                - self._toolbar_end.winfo_width() - 6)      # its margin
+        for label, side in ((self._capacity_label, tk.RIGHT),
+                            (self.file_label, tk.LEFT)):
+            room -= label.winfo_reqwidth() + 16
+            if room < 0:
+                label.pack_forget()
+            elif not label.winfo_manager():
+                label.pack(side=side, padx=8)
 
     def _on_tree_selection_changed(self, _event=None):
         """Update the context-aware toolbar button based on tree selection."""
@@ -400,6 +416,8 @@ class QuickPRSApp:
                 self._ctx_button_frame, text=label,
                 command=command, width=width)
             self._ctx_button.pack(side=tk.LEFT)
+        else:
+            self._ctx_button_frame.config(width=1)  # an empty frame stays wide
 
     # ─── Welcome screen ─────────────────────────────────────────────
 
@@ -853,6 +871,7 @@ class QuickPRSApp:
         self._update_title()
         fg = "#e0e0e0" if self.dark_mode else "black"
         self.file_label.config(text=path.name, foreground=fg)
+        self.root.after_idle(self._fit_toolbar)
         saved = self.prs.to_bytes()
         self.size_label.config(text=f"{len(saved):,} bytes")
         self._status_modified.config(text="Saved", foreground="green")
@@ -1260,7 +1279,7 @@ class QuickPRSApp:
             return
 
         from ..record_types import (
-            parse_system_short_name, parse_system_long_name,
+            parse_system_long_name,
             is_system_config_data,
         )
 
@@ -1276,20 +1295,11 @@ class QuickPRSApp:
         lines.append("")
 
         # Systems with names
-        system_types = [
-            ('CP25TrkSystem', 'P25 Trunked'),
-            ('CConvSystem', 'Conventional'),
-            ('CP25ConvSystem', 'P25 Conv'),
-        ]
-        for cls, label in system_types:
-            secs = prs.get_sections_by_class(cls)
-            if not secs:
-                continue
-            names = []
-            for s in secs:
-                n = parse_system_short_name(s.raw)
-                names.append(n or "?")
-            lines.append(f"{label} ({len(secs)}): {', '.join(names)}")
+        from ..record_types import systems_by_type
+        for _cls, label, refs in systems_by_type(prs):
+            if refs:
+                names = [ref.short_name or "?" for ref in refs]
+                lines.append(f"{label} ({len(refs)}): {', '.join(names)}")
 
         # Config data names
         config_names = []
@@ -2564,6 +2574,7 @@ class QuickPRSApp:
                      f" ({pct:.0f}%)")
         except Exception:
             self._capacity_label.config(text="")
+        self.root.after_idle(self._fit_toolbar)
 
     def _capacity_report(self):
         """Show a detailed capacity report dialog."""
@@ -3347,10 +3358,8 @@ class QuickPRSApp:
         parts = []
 
         # Count systems
-        sys_count = 0
-        for cls in ('CP25TrkSystem', 'CConvSystem', 'CP25ConvSystem'):
-            sys_count += len(self.prs.get_sections_by_class(cls))
-        parts.append(f"{sys_count} sys")
+        from ..record_types import list_system_configs
+        parts.append(f"{len(list_system_configs(self.prs))} sys")
 
         parsed = self._parse_sets()
         if parsed['groups']:

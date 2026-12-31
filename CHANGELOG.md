@@ -36,6 +36,9 @@ All notable changes to QuickPRS will be documented in this file.
 - GUI: clicking the hex viewer's ASCII column picked the byte before, its last line's ASCII column was out of line, and Next highlighted the wrong length; the repeater calculator kept the last pair after an invalid entry and offered to add 1.25 m and 33 cm pairs the XG-100P cannot tune
 - CONV_SET.csv (`export-csv`, `import-csv`, the GUI's Import Wizard) did not carry a channel's TX, RX, scan or narrowband flag, so a receive-only channel came back transmitting and a narrowband one wide; the file now has TX, RX, Scan and Narrowband columns (Y/N) after the old ones, and files without them import as before
 - `radio analyze --extract FILE` wrote over FILE when it existed, which could be the .PRS RPM saved for the same session; it now takes the next free name
+- Statistics, the status bar, the Details tab, `list systems`, the CSV and Markdown exports, the HTML report and card, `search`, `compare`, the capacity estimate and the limit on systems counted only the first system of each kind, and the health check looked only at the first P25 system: a radio with one trunked and four conventional systems had "2 systems". They all use the same list now
+- Statistics counted a channel twice for a tone it both sends and expects
+- GUI: at the smallest window size the Import CSV button was missing, Filters was cut off, and the file name ran over the edge; the name and the channel count now show only where they fit
 - `radio probe`, `relay` and `sniff` wrote over an existing capture file (`sniff` and `relay` default to `session.jsonl`, so a second session replaced the first); a capture is now never written over, and the next free name is used
 
 ## [1.2.0] - 2026-10-28

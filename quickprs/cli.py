@@ -90,7 +90,7 @@ from .prs_parser import parse_prs
 from .record_types import (
     parse_class_header, parse_group_section,
     parse_trunk_channel_section, parse_conv_channel_section,
-    parse_iden_section, parse_system_short_name,
+    parse_iden_section,
     parse_system_long_name, parse_system_wan_name,
     is_system_config_data, parse_ecc_entries,
     parse_sets_from_sections,
@@ -148,17 +148,11 @@ def cmd_info(filepath, detail=False):
     print()
 
     # Systems
-    system_types = [
-        ('CP25TrkSystem', 'P25 Trunked'),
-        ('CConvSystem', 'Conventional'),
-        ('CP25ConvSystem', 'P25 Conv'),
-    ]
-    from .record_types import list_system_configs
-    refs = list_system_configs(prs)
-    for cls, label in system_types:
-        names = [r.short_name or "?" for r in refs if r.class_name == cls]
-        if names:
-            print(f"{label} ({len(names)}): {', '.join(names)}")
+    from .record_types import systems_by_type
+    for _cls, label, refs in systems_by_type(prs):
+        if refs:
+            names = [r.short_name or "?" for r in refs]
+            print(f"{label} ({len(refs)}): {', '.join(names)}")
 
     # Config names
     config_names = []
@@ -3071,16 +3065,10 @@ def cmd_list(filepath, list_type):
     prs = parse_prs(filepath)
 
     if list_type == "systems":
-        system_types = [
-            ('CP25TrkSystem', 'P25 Trunked'),
-            ('CConvSystem', 'Conventional'),
-            ('CP25ConvSystem', 'P25 Conv'),
-        ]
-        for cls, label in system_types:
-            secs = prs.get_sections_by_class(cls)
-            for sec in secs:
-                short = parse_system_short_name(sec.raw) or "?"
-                print(f"{short}\t{label}")
+        from .record_types import systems_by_type
+        for _cls, label, refs in systems_by_type(prs):
+            for ref in refs:
+                print(f"{ref.short_name or '?'}\t{label}")
 
     elif list_type == "talkgroups":
         sets = _parse_group_sets(prs)

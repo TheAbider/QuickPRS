@@ -97,6 +97,12 @@ TYPE_ABBREV = {
     "CP25ConvSystem": "P25C",
 }
 
+
+def _count(n, one, many=None):
+    """1 system, 5 systems."""
+    return f"{n} {one if n == 1 else many or one + 's'}"
+
+
 def _format_xml_value(raw_val, field_def):
     """Format an XML attribute value for display in the tree."""
     if field_def.field_type == "onoff":
@@ -139,7 +145,7 @@ class PersonalityView(ttk.Frame):
         self.search_var.trace_add("write", self._on_search_changed)
         self.search_entry = ttk.Entry(search_frame,
                                        textvariable=self.search_var,
-                                       width=20)
+                                       width=10)
         self.search_entry.pack(side=tk.LEFT, padx=4, fill=tk.X, expand=True)
         ttk.Button(search_frame, text="X", width=2,
                    command=self._clear_search).pack(side=tk.LEFT)
@@ -158,9 +164,8 @@ class PersonalityView(ttk.Frame):
         # Collapsible advanced filter panel
         self._filter_visible = False
         ttk.Button(search_frame, text="Filters",
-                   width=7,
                    command=self._toggle_filter_panel).pack(
-            side=tk.RIGHT, padx=2)
+            side=tk.RIGHT, padx=2, before=self.search_entry)
 
         self._filter_frame = ttk.LabelFrame(self, text="Advanced Filters",
                                              padding=4)
@@ -314,7 +319,7 @@ class PersonalityView(ttk.Frame):
             return
 
         root = self._insert("", tk.END, text="Personality",
-                             values=(f"{len(prs.sections)} sections",),
+                             values=(_count(len(prs.sections), "section"),),
                              open=True, meta={"type": "root"})
 
         self._add_favorites(root)
@@ -521,7 +526,7 @@ class PersonalityView(ttk.Frame):
             return
         node = self._insert(parent, tk.END,
                              text="System Order (as on radio)",
-                             values=(f"{len(systems)} systems",),
+                             values=(_count(len(systems), "system"),),
                              meta={"type": "system_order"})
         for i, (name, cls) in enumerate(systems, 1):
             abbrev = TYPE_ABBREV.get(cls, cls)
@@ -550,27 +555,23 @@ class PersonalityView(ttk.Frame):
             count = max(len(sections), len(names))
 
             node = self._insert(parent, tk.END, text=label,
-                                 values=(f"{count} systems",),
+                                 values=(_count(count, "system"),),
                                  meta={"type": "system_category",
                                         "class_name": class_name})
 
-            shown_headers = set()
             for sec in sections:
                 short = parse_system_short_name(sec.raw)
-                if short:
-                    shown_headers.add(short.upper())
                 self._insert(node, tk.END,
                               text=short or class_name,
-                              values=(f"{len(sec.raw)} bytes",),
+                              values=(f"{len(sec.raw)} bytes, header",),
                               meta={"type": "system",
                                      "class_name": class_name,
                                      "name": short or ""})
 
-            for short, long_name, size, sec_raw in names:
-                display = long_name or short or "(unnamed)"
-                if short and short.upper() in shown_headers:
-                    continue
-                detail_parts = [f"{size} bytes"]
+            for ref in names:
+                long_name, sec_raw = ref.long_name, ref.section.raw
+                display = long_name or ref.short_name or "(unnamed)"
+                detail_parts = [f"{len(sec_raw)} bytes"]
                 # Show ECC + IDEN info for P25 trunked configs
                 if class_name == "CP25TrkSystem" and sec_raw:
                     ecc_count, _, iden_name = parse_ecc_entries(sec_raw)
@@ -602,7 +603,7 @@ class PersonalityView(ttk.Frame):
             pref_node = self._insert(
                 parent, tk.END,
                 text="Preferred System Table",
-                values=(f"{len(entries)} entries",),
+                values=(_count(len(entries), "entry", "entries"),),
                 meta={"type": "preferred_table"})
             for e in entries:
                 self._insert(pref_node, tk.END,
@@ -646,7 +647,7 @@ class PersonalityView(ttk.Frame):
         total = sum(len(s.channels) for s in sets)
         node = self._insert(
             parent, tk.END, text="Trunk Sets",
-            values=(f"{len(sets)} sets, {total} channels",),
+            values=(f"{_count(len(sets), 'set')}, {_count(total, 'channel')}",),
             meta={"type": "set_category", "set_type": "trunk"})
 
         for tset in sets:
@@ -698,14 +699,14 @@ class PersonalityView(ttk.Frame):
         total = sum(len(s.groups) for s in sets)
         node = self._insert(
             parent, tk.END, text="Group Sets",
-            values=(f"{len(sets)} sets, {total} talkgroups",),
+            values=(f"{_count(len(sets), 'set')}, {_count(total, 'talkgroup')}",),
             meta={"type": "set_category", "set_type": "group"})
 
         for gset in sets:
             n_grps = len(gset.groups)
             n_scan = sum(1 for g in gset.groups if g.scan)
             n_tx = sum(1 for g in gset.groups if g.tx)
-            detail_parts = [f"{n_grps} TGs"]
+            detail_parts = [_count(n_grps, "TG")]
             if n_scan < n_grps:
                 detail_parts.append(f"scan:{n_scan}/{n_grps}")
             if n_tx > 0:
@@ -755,7 +756,7 @@ class PersonalityView(ttk.Frame):
 
         node = self._insert(
             parent, tk.END, text="IDEN Sets",
-            values=(f"{len(sets)} sets",),
+            values=(_count(len(sets), "set"),),
             meta={"type": "set_category", "set_type": "iden"})
 
         for iset in sets:
@@ -812,13 +813,13 @@ class PersonalityView(ttk.Frame):
         total = sum(len(s.channels) for s in sets)
         node = self._insert(
             parent, tk.END, text="Conv Sets",
-            values=(f"{len(sets)} sets, {total} channels",),
+            values=(f"{_count(len(sets), 'set')}, {_count(total, 'channel')}",),
             meta={"type": "set_category", "set_type": "conv"})
 
         for cset in sets:
             set_node = self._insert(
                 node, tk.END, text=cset.name,
-                values=(f"{len(cset.channels)} channels",),
+                values=(_count(len(cset.channels), "channel"),),
                 meta={"type": "conv_set", "name": cset.name,
                        "set_data": cset})
 
@@ -871,13 +872,13 @@ class PersonalityView(ttk.Frame):
         total = sum(len(s.channels) for s in sets)
         node = self._insert(
             parent, tk.END, text="P25 Conv Sets",
-            values=(f"{len(sets)} sets, {total} channels",),
+            values=(f"{_count(len(sets), 'set')}, {_count(total, 'channel')}",),
             meta={"type": "set_category", "set_type": "p25_conv"})
 
         for cset in sets:
             set_node = self._insert(
                 node, tk.END, text=cset.name,
-                values=(f"{len(cset.channels)} channels",),
+                values=(_count(len(cset.channels), "channel"),),
                 meta={"type": "p25_conv_set", "name": cset.name,
                        "set_data": cset})
 
@@ -1124,12 +1125,11 @@ class PersonalityView(ttk.Frame):
         return None
 
     def _collect_system_config_names(self, prs):
-        """Collect system config long names from data sections."""
+        """Every system's settings, by class (see list_system_configs)."""
         from ..record_types import list_system_configs
         result = {}
         for ref in list_system_configs(prs):
-            result.setdefault(ref.class_name, []).append(
-                ("", ref.long_name, len(ref.section.raw), ref.section.raw))
+            result.setdefault(ref.class_name, []).append(ref)
         return result
 
     # ─── Search ──────────────────────────────────────────────────────

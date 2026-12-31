@@ -13,7 +13,7 @@ from .prs_parser import PRSFile, parse_prs
 from .record_types import (
     parse_class_header, parse_trunk_channel_section,
     parse_conv_channel_section, parse_group_section, parse_iden_section,
-    parse_system_short_name, parse_system_long_name, parse_system_wan_name,
+    parse_system_long_name, parse_system_wan_name,
     is_system_config_data, parse_ecc_entries, parse_sets_from_sections,
 )
 from .binary_io import read_uint16_le
@@ -206,17 +206,12 @@ def _add_summary(parts, prs, bp):
                          f"<td>{_esc(bp.username)}</td></tr>")
 
     # System counts
-    system_types = [
-        ('CP25TrkSystem', 'P25 Trunked Systems'),
-        ('CConvSystem', 'Conventional Systems'),
-        ('CP25ConvSystem', 'P25 Conv Systems'),
-    ]
-    for cls, label in system_types:
-        secs = prs.get_sections_by_class(cls)
-        if secs:
-            names = [parse_system_short_name(s.raw) or "?" for s in secs]
-            parts.append(f"<tr><td>{_esc(label)}</td>"
-                         f"<td>{len(secs)}: {_esc(', '.join(names))}</td></tr>")
+    from .record_types import systems_by_type
+    for _cls, label, refs in systems_by_type(prs):
+        if refs:
+            names = [ref.short_name or "?" for ref in refs]
+            parts.append(f"<tr><td>{_esc(label)} Systems</td>"
+                         f"<td>{len(refs)}: {_esc(', '.join(names))}</td></tr>")
 
     # Set counts
     group_sets = _parse_group_sets(prs)
@@ -672,26 +667,17 @@ def generate_summary_card(prs, filepath=None, source_path=None):
 
 def _card_add_systems(parts, prs):
     """Add systems summary to card."""
-    system_types = [
-        ('CP25TrkSystem', 'P25 Trunked'),
-        ('CConvSystem', 'Conventional'),
-        ('CP25ConvSystem', 'P25 Conv'),
-    ]
-    any_systems = False
-    for cls, label in system_types:
-        if prs.get_sections_by_class(cls):
-            any_systems = True
-            break
-
-    if not any_systems:
+    from .record_types import systems_by_type
+    kinds = systems_by_type(prs)
+    if not any(refs for _cls, _label, refs in kinds):
         return
 
     parts.append("<h2>Systems</h2>")
     parts.append("<table>")
     parts.append("<tr><th>Name</th><th>Type</th></tr>")
-    for cls, label in system_types:
-        for sec in prs.get_sections_by_class(cls):
-            name = parse_system_short_name(sec.raw) or "(unnamed)"
+    for _cls, label, refs in kinds:
+        for ref in refs:
+            name = ref.short_name or "(unnamed)"
             parts.append(f"<tr><td>{_esc(name)}</td>"
                          f"<td>{_esc(label)}</td></tr>")
     parts.append("</table>")

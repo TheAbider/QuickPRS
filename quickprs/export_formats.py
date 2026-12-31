@@ -19,7 +19,7 @@ from .prs_parser import PRSFile
 from .record_types import (
     parse_class_header, parse_trunk_channel_section,
     parse_conv_channel_section, parse_group_section, parse_iden_section,
-    parse_system_short_name, parse_system_long_name, parse_system_wan_name,
+    parse_system_long_name, parse_system_wan_name,
     is_system_config_data, parse_ecc_entries, parse_sets_from_sections,
 )
 from .option_maps import extract_platform_config, extract_blob_preamble
@@ -377,17 +377,9 @@ def export_markdown(prs, filepath=None):
     lines.append("")
 
     # Systems
-    system_types = [
-        ('CP25TrkSystem', 'P25 Trunked'),
-        ('CConvSystem', 'Conventional'),
-        ('CP25ConvSystem', 'P25 Conv'),
-    ]
-    sys_rows = []
-    for cls, label in system_types:
-        secs = prs.get_sections_by_class(cls)
-        for sec in secs:
-            short = parse_system_short_name(sec.raw) or "?"
-            sys_rows.append((short, label))
+    from .record_types import systems_by_type
+    sys_rows = [(ref.short_name or "?", label)
+                for _cls, label, refs in systems_by_type(prs) for ref in refs]
 
     if sys_rows:
         lines.append("## Systems")

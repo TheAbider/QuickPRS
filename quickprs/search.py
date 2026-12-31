@@ -10,7 +10,7 @@ from .prs_parser import parse_prs
 from .record_types import (
     parse_group_section, parse_trunk_channel_section,
     parse_conv_channel_section, parse_sets_from_sections,
-    parse_system_short_name, parse_system_long_name,
+    parse_system_long_name, systems_by_type,
     is_system_config_data,
 )
 
@@ -189,11 +189,9 @@ def search_name(filepaths, query):
         filename = fp.name
 
         # Search system names
-        for cls, label in [('CP25TrkSystem', 'P25 Trunked'),
-                           ('CConvSystem', 'Conventional'),
-                           ('CP25ConvSystem', 'P25 Conv')]:
-            for sec in prs.get_sections_by_class(cls):
-                sn = parse_system_short_name(sec.raw)
+        for _cls, label, refs in systems_by_type(prs):
+            for ref in refs:
+                sn = ref.short_name
                 if sn and query_lower in sn.lower():
                     results.append({
                         'file': filename,

@@ -749,11 +749,9 @@ def _validate_system_counts(prs):
     """Check personality-wide system and section counts."""
     issues = []
 
-    system_classes = ['CP25TrkSystem', 'CConvSystem', 'CP25ConvSystem']
-    total_systems = 0
-    for cls in system_classes:
-        secs = prs.get_sections_by_class(cls)
-        total_systems += len(secs)
+    from .record_types import list_system_configs
+    refs = list_system_configs(prs)
+    total_systems = len(refs)
 
     if total_systems > LIMITS['systems_per_personality']:
         issues.append((ERROR,
@@ -766,17 +764,15 @@ def _validate_system_counts(prs):
             "add P25 trunked or conventional systems."))
 
     # System short name length check (8-char LPS limit)
-    from .record_types import parse_system_short_name
-    for cls in system_classes:
-        for sec in prs.get_sections_by_class(cls):
-            short = parse_system_short_name(sec.raw)
-            if short and len(short) > LIMITS['short_name_max']:
-                issues.append((ERROR,
-                    f"System short name '{short}' is {len(short)} chars "
-                    f"(max {LIMITS['short_name_max']}). "
-                    f"Shorten the name to {LIMITS['short_name_max']} "
-                    f"characters with 'quickprs edit <file> "
-                    f"--rename-set trunk \"{short}\" <new_name>'."))
+    for ref in refs:
+        short = ref.short_name
+        if short and len(short) > LIMITS['short_name_max']:
+            issues.append((ERROR,
+                f"System short name '{short}' is {len(short)} chars "
+                f"(max {LIMITS['short_name_max']}). "
+                f"Shorten the name to {LIMITS['short_name_max']} "
+                f"characters with 'quickprs edit <file> "
+                f"--rename-set trunk \"{short}\" <new_name>'."))
 
     # Count conventional channels against personality limit (1,250 conv per plan)
     total_conv = 0
@@ -1437,9 +1433,8 @@ def estimate_capacity(prs):
     result = {}
 
     # Systems
-    system_classes = ['CP25TrkSystem', 'CConvSystem', 'CP25ConvSystem']
-    total_systems = sum(len(prs.get_sections_by_class(c))
-                        for c in system_classes)
+    from .record_types import list_system_configs
+    total_systems = len(list_system_configs(prs))
     max_sys = LIMITS['systems_per_personality']
     result['systems'] = {
         'used': total_systems,
@@ -1693,15 +1688,11 @@ def compute_statistics(prs):
     stats = {}
 
     # Systems
-    p25_trk = prs.get_sections_by_class("CP25TrkSystem")
-    conv_sys = prs.get_sections_by_class("CConvSystem")
-    p25_conv = prs.get_sections_by_class("CP25ConvSystem")
-    sys_names = []
-    for sec in p25_trk + conv_sys + p25_conv:
-        from .record_types import parse_system_short_name
-        name = parse_system_short_name(sec.raw)
-        if name:
-            sys_names.append(name)
+    from .record_types import systems_by_type
+    p25_trk, conv_sys, p25_conv = (
+        refs for _cls, _label, refs in systems_by_type(prs))
+    sys_names = [ref.short_name for ref in p25_trk + conv_sys + p25_conv
+                 if ref.short_name]
 
     stats['systems'] = {
         'total': len(p25_trk) + len(conv_sys) + len(p25_conv),
@@ -1811,7 +1802,7 @@ def compute_statistics(prs):
     ctcss_tones = {}
     for cs in conv_sets:
         for ch in cs.channels:
-            for tone in (ch.tx_tone, ch.rx_tone):
+            for tone in {ch.tx_tone, ch.rx_tone}:   # one channel, counted once
                 if tone:
                     ctcss_tones[tone] = ctcss_tones.get(tone, 0) + 1
 

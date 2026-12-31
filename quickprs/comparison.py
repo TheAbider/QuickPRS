@@ -18,7 +18,7 @@ from .record_types import (
     parse_group_section, parse_trunk_channel_section,
     parse_conv_channel_section, parse_iden_section,
     parse_p25_conv_channel_section,
-    parse_system_short_name, parse_system_long_name,
+    parse_system_long_name,
     parse_system_set_refs,
     is_system_config_data,
     parse_sets_from_sections,
@@ -94,13 +94,10 @@ def _compare_sections(prs_a, prs_b):
 
 
 def _get_system_names(prs, class_name):
-    """Extract system short names from header sections."""
-    names = []
-    for sec in prs.get_sections_by_class(class_name):
-        name = parse_system_short_name(sec.raw)
-        if name:
-            names.append(name)
-    return names
+    """The short names of all systems of one kind."""
+    from .record_types import list_system_configs
+    return [ref.short_name for ref in list_system_configs(prs)
+            if ref.class_name == class_name and ref.short_name]
 
 
 def _get_config_names(prs):

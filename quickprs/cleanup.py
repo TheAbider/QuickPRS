@@ -66,11 +66,10 @@ def _get_system_config_refs(prs):
                 refs.add(iden_name.strip().lower())
 
     # Also add names from system sections themselves
-    for cls in ('CP25TrkSystem', 'CConvSystem', 'CP25ConvSystem'):
-        for sec in prs.get_sections_by_class(cls):
-            sn = parse_system_short_name(sec.raw)
-            if sn:
-                refs.add(sn.strip().lower())
+    from .record_types import list_system_configs
+    for ref in list_system_configs(prs):
+        if ref.short_name:
+            refs.add(ref.short_name.strip().lower())
 
     # The sets each system actually names (trunk, talkgroup, conventional,
     # P25 conventional and IDEN sets)

@@ -1399,7 +1399,7 @@ def _build_post_ecc_tail(mystery_float=16339.0):
 _POST_ECC_TAIL_AFTER_IDEN = _build_post_ecc_tail(16339.0)
 
 # P25 trunk system flags: 15 bytes between long name and set references.
-# Byte positions verified from claude test.PRS vs PAWSOVERMAWS comparison.
+# Byte positions verified from small test.PRS vs PAWSOVERMAWS comparison.
 # Bytes [6,7,8,13] are confirmed booleans; [9-12] appear to be enum values.
 P25_TRUNK_DEFAULT_FLAGS = b'\x00' * 15
 
@@ -2219,6 +2219,25 @@ def list_system_configs(prs):
         refs.append(SystemConfigRef(SYSTEM_TYPE_CLASS_NAMES[owner[0]],
                                     owner[1], i, sec))
     return refs
+
+
+SYSTEM_TYPES = [
+    ('CP25TrkSystem', 'P25 Trunked'),
+    ('CConvSystem', 'Conventional'),
+    ('CP25ConvSystem', 'P25 Conv'),
+]
+
+
+def systems_by_type(prs):
+    """Every system, by kind: [(class_name, label, [SystemConfigRef, ...])].
+
+    Count and list systems with this, never with get_sections_by_class():
+    only the first system of a kind has a section with its class, so that
+    misses all the others.
+    """
+    refs = list_system_configs(prs)
+    return [(cls, label, [r for r in refs if r.class_name == cls])
+            for cls, label in SYSTEM_TYPES]
 
 
 def is_system_config_data(raw):

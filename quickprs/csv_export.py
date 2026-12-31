@@ -13,7 +13,7 @@ from .option_maps import (
     XML_FIELD_INDEX, OOR_ALERT_VALUES,
 )
 from .record_types import (
-    parse_system_short_name, parse_system_long_name,
+    parse_system_long_name,
     parse_system_wan_name, is_system_config_data,
     parse_ecc_entries, parse_preferred_section,
 )
@@ -278,16 +278,10 @@ def collect_system_info(prs):
     Returns list of (short_name, type, long_name, wacn) tuples.
     """
     rows = []
-    system_types = [
-        ('CP25TrkSystem', 'P25 Trunked'),
-        ('CConvSystem', 'Conventional'),
-        ('CP25ConvSystem', 'P25 Conv'),
-    ]
-    for cls, label in system_types:
-        secs = prs.get_sections_by_class(cls)
-        for sec in secs:
-            short = parse_system_short_name(sec.raw) or ""
-            rows.append((short, label, "", ""))
+    from .record_types import systems_by_type
+    for _cls, label, refs in systems_by_type(prs):
+        for ref in refs:
+            rows.append((ref.short_name, label, "", ""))
 
     # Add system config data rows (long names, WACN)
     for sec in prs.sections:

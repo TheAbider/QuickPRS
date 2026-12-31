@@ -16,7 +16,7 @@ from .prs_parser import PRSFile
 from .record_types import (
     parse_group_section, parse_trunk_channel_section,
     parse_conv_channel_section, parse_iden_section,
-    parse_system_short_name, parse_system_long_name,
+    parse_system_long_name,
     is_system_config_data, parse_ecc_entries,
     parse_sets_from_sections, parse_personality_section,
 )
@@ -179,16 +179,13 @@ def run_health_check(prs):
         xml_config = {}
 
     # Count systems
-    system_types = [
-        ('CP25TrkSystem', 'P25 Trunked'),
-        ('CConvSystem', 'Conventional'),
-        ('CP25ConvSystem', 'P25 Conv'),
-    ]
-    systems = []
-    for cls, label in system_types:
-        for sec in prs.get_sections_by_class(cls):
-            short = parse_system_short_name(sec.raw) or "?"
-            systems.append((short, label))
+    from .record_types import systems_by_type
+    kinds = systems_by_type(prs)
+    systems = [(ref.short_name or "?", label)
+               for _cls, label, refs in kinds for ref in refs]
+    trunked = [(ref.short_name or "?", ref.section)
+               for cls, _label, refs in kinds if cls == "CP25TrkSystem"
+               for ref in refs]
 
     # ─── Personality-level checks ──────────────────────────────────
 
@@ -344,26 +341,20 @@ def run_health_check(prs):
     # ─── System-level checks ──────────────────────────────────────
 
     # Check for systems with no ECC entries (may not roam properly)
-    for sec in prs.get_sections_by_class("CP25TrkSystem"):
-        short_name = parse_system_short_name(sec.raw) or "?"
-
-        # Find the system's data section and check for ECC
-        idx = prs.sections.index(sec)
-        if idx + 1 < len(prs.sections):
-            data_sec = prs.sections[idx + 1]
-            if is_system_config_data(data_sec.raw):
-                try:
-                    ecc_count, entries, _ = parse_ecc_entries(data_sec.raw)
-                    if ecc_count == 0:
-                        results.append((
-                            INFO, "Roaming",
-                            f"System '{short_name}' has no Enhanced CC "
-                            f"entries",
-                            "Without Enhanced CC entries, the radio may "
-                            "not roam properly between sites."
-                        ))
-                except Exception:
-                    pass
+    for short_name, data_sec in trunked:
+        if is_system_config_data(data_sec.raw):
+            try:
+                ecc_count, entries, _ = parse_ecc_entries(data_sec.raw)
+                if ecc_count == 0:
+                    results.append((
+                        INFO, "Roaming",
+                        f"System '{short_name}' has no Enhanced CC "
+                        f"entries",
+                        "Without Enhanced CC entries, the radio may "
+                        "not roam properly between sites."
+                    ))
+            except Exception:
+                pass
 
     # ─── Radio options checks ─────────────────────────────────────
 
@@ -393,33 +384,29 @@ def run_health_check(prs):
     # ─── Home Unit ID checks ──────────────────────────────────────
 
     # Check for systems with default Home Unit ID = 0
-    for sec in prs.get_sections_by_class("CP25TrkSystem"):
-        short_name = parse_system_short_name(sec.raw) or "?"
-        idx = prs.sections.index(sec)
-        if idx + 1 < len(prs.sections):
-            data_sec = prs.sections[idx + 1]
-            if is_system_config_data(data_sec.raw):
-                # Home Unit ID is at a variable offset — check via
-                # the system config structure
-                try:
-                    from .binary_io import read_lps, read_uint32_le
-                    pos = 44  # after SECTION_MARKER + SYSTEM_CONFIG_PREFIX
-                    _, pos = read_lps(data_sec.raw, pos)  # long_name
-                    pos += 15  # sys_flags
-                    _, pos = read_lps(data_sec.raw, pos)  # trunk_set
-                    _, pos = read_lps(data_sec.raw, pos)  # group_set
-                    pos += 12  # 12 zeros
-                    home_uid, _ = read_uint32_le(data_sec.raw, pos)
-                    if home_uid == 0:
-                        results.append((
-                            INFO, "Configuration",
-                            f"System '{short_name}' has default "
-                            f"Home Unit ID (0)",
-                            "Each radio should have a unique Home Unit ID "
-                            "for proper fleet identification."
-                        ))
-                except Exception:
-                    pass
+    for short_name, data_sec in trunked:
+        if is_system_config_data(data_sec.raw):
+            # Home Unit ID is at a variable offset: check via
+            # the system config structure
+            try:
+                from .binary_io import read_lps, read_uint32_le
+                pos = 44  # after SECTION_MARKER + SYSTEM_CONFIG_PREFIX
+                _, pos = read_lps(data_sec.raw, pos)  # long_name
+                pos += 15  # sys_flags
+                _, pos = read_lps(data_sec.raw, pos)  # trunk_set
+                _, pos = read_lps(data_sec.raw, pos)  # group_set
+                pos += 12  # 12 zeros
+                home_uid, _ = read_uint32_le(data_sec.raw, pos)
+                if home_uid == 0:
+                    results.append((
+                        INFO, "Configuration",
+                        f"System '{short_name}' has default "
+                        f"Home Unit ID (0)",
+                        "Each radio should have a unique Home Unit ID "
+                        "for proper fleet identification."
+                    ))
+            except Exception:
+                pass
 
     return results
 
