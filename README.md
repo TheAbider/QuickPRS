@@ -7,7 +7,10 @@ Creates and edits personality files (.PRS) for the Harris XG-100P radio. It can 
 
 It only writes the file. To get it onto the radio you still need Harris RPM. **File > Open in RPM** saves the file and opens it there.
 
-![The QuickPRS window with its demo radio open](docs/images/window.png)
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/images/window-phone.png">
+  <img alt="The QuickPRS window with its demo radio open: on the left the radio as a tree of systems, sets, and channels, on the right its statistics" src="docs/images/window.png">
+</picture>
 
 ## What it can do
 
