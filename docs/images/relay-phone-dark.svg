@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="358" height="306" viewBox="0 0 358 306" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" role="img"><title>Harris RPM opens COM20, one end of a virtual null-modem pair made by com0com. quickprs radio relay opens the other end, COM21, and the radio on COM6 over Bluetooth SPP. It passes every byte across and writes read.jsonl.</title>
+<path d="M100.5 48L100.5 78" fill="none" stroke="#7d8590" stroke-width="1.5"/>
+<path d="M100.5 146L100.5 176" fill="none" stroke="#7d8590" stroke-width="1.5"/>
+<path d="M100.5 228L100.5 258" fill="none" stroke="#7d8590" stroke-width="1.5"/>
+<path d="M200.5 202L259 202" fill="none" stroke="#7d8590" stroke-width="1.5"/>
+<rect x="0.5" y="1" width="200" height="42" rx="8" fill="#151b23" stroke="#3d444d"/>
+<text x="100.5" y="27" font-size="15" font-weight="600" text-anchor="middle" fill="#f0f6fc">Harris RPM</text>
+<rect x="0.5" y="83" width="200" height="58" rx="8" fill="#151b23" stroke="#3d444d"/>
+<text x="100.5" y="108" font-size="15" font-weight="600" text-anchor="middle" fill="#f0f6fc">Virtual null-modem pair</text>
+<text x="100.5" y="126" font-size="13" text-anchor="middle" fill="#9198a1">com0com</text>
+<rect x="0.5" y="181" width="200" height="42" rx="8" fill="#121d2f" stroke="#388bfd"/>
+<text x="100.5" y="207" font-size="15" font-weight="600" text-anchor="middle" fill="#f0f6fc">quickprs radio relay</text>
+<rect x="0.5" y="263" width="200" height="42" rx="8" fill="#151b23" stroke="#3d444d"/>
+<text x="100.5" y="289" font-size="15" font-weight="600" text-anchor="middle" fill="#f0f6fc">XG-100P</text>
+<rect x="264" y="181" width="93.5" height="42" rx="8" fill="#151b23" stroke="#3d444d"/>
+<text x="310.75" y="207" font-size="15" font-weight="600" text-anchor="middle" fill="#f0f6fc">read.jsonl</text>
+<path d="M100.5 83L96.3 75L104.7 75Z" fill="#7d8590"/>
+<path d="M100.5 43L104.7 51L96.3 51Z" fill="#7d8590"/>
+<text x="112.5" y="66" font-size="13" fill="#9198a1">COM20</text>
+<path d="M100.5 181L96.3 173L104.7 173Z" fill="#7d8590"/>
+<path d="M100.5 141L104.7 149L96.3 149Z" fill="#7d8590"/>
+<text x="112.5" y="164" font-size="13" fill="#9198a1">COM21</text>
+<path d="M100.5 263L96.3 255L104.7 255Z" fill="#7d8590"/>
+<path d="M100.5 223L104.7 231L96.3 231Z" fill="#7d8590"/>
+<text x="112.5" y="246" font-size="13" fill="#9198a1">COM6, Bluetooth SPP</text>
+<path d="M264 202L256 206.2L256 197.8Z" fill="#7d8590"/>
+</svg>

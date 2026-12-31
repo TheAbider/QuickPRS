@@ -58,23 +58,12 @@ for Wireshark. `quickprs radio sniff` reads that stream and keeps only the
 serial bytes RPM and the radio exchange. RPM uses the radio's COM port as
 usual, and nothing is installed in it or between it and the radio.
 
-```mermaid
----
-config:
-  look: classic
-  theme: base
-  htmlLabels: false
-  flowchart: {wrappingWidth: 900, padding: 16, diagramPadding: 10, nodeSpacing: 30, rankSpacing: 42}
-  themeVariables: {primaryColor: "#1b2733", primaryTextColor: "#e6edf3", primaryBorderColor: "#3fb68b", lineColor: "#7d8794", clusterBkg: "#8b949e1f", clusterBorder: "#8b949e80", titleColor: "#737d88", edgeLabelBackground: "#303a46"}
-  themeCSS: ".node rect, .cluster rect {rx: 8px; ry: 8px} .edgeLabel rect, .edgeLabel .background {opacity: 1; fill: #303a46; rx: 5px} .edgeLabel text, .edgeLabel tspan {fill: #e6edf3; font-size: 14px} .cluster-label text, .cluster-label tspan {font-weight: 600}"
----
-flowchart TB
-    RPM["Harris RPM"] -->|"COM6, Bluetooth SPP"| BT["Windows Bluetooth stack"]
-    BT <--> R["XG-100P"]
-    BT -.->|"HCI trace"| BTVS["btvs.exe -Mode Wireshark"]
-    BTVS -->|"TCP 24352"| QP["quickprs radio sniff"]
-    QP --> LOG[("read.jsonl")]
-```
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/sniff-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="images/sniff-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="images/sniff-dark.svg">
+  <img alt="Harris RPM talks to the XG-100P through the Windows Bluetooth stack, over COM6 and Bluetooth SPP. The stack also sends an HCI trace to btvs.exe -Mode Wireshark, which serves it on TCP port 24352. quickprs radio sniff reads it there and writes read.jsonl." src="images/sniff.svg">
+</picture>
 
 1. Install the Bluetooth Test Platform (an MSI from Microsoft; needs admin).
 2. In an administrator console, from the package's BTVS folder:
@@ -120,22 +109,12 @@ A virtual null-modem pair such as com0com (free, open source) links two COM
 ports, for example COM20 and COM21. RPM opens one end, the relay opens the
 other and the radio's port, and every byte is passed across and logged:
 
-```mermaid
----
-config:
-  look: classic
-  theme: base
-  htmlLabels: false
-  flowchart: {wrappingWidth: 900, padding: 16, diagramPadding: 10, nodeSpacing: 30, rankSpacing: 42}
-  themeVariables: {primaryColor: "#1b2733", primaryTextColor: "#e6edf3", primaryBorderColor: "#3fb68b", lineColor: "#7d8794", clusterBkg: "#8b949e1f", clusterBorder: "#8b949e80", titleColor: "#737d88", edgeLabelBackground: "#303a46"}
-  themeCSS: ".node rect, .cluster rect {rx: 8px; ry: 8px} .edgeLabel rect, .edgeLabel .background {opacity: 1; fill: #303a46; rx: 5px} .edgeLabel text, .edgeLabel tspan {fill: #e6edf3; font-size: 14px} .cluster-label text, .cluster-label tspan {font-weight: 600}"
----
-flowchart TB
-    RPM["Harris RPM"] -->|"COM20"| NM["virtual null-modem pair<br/>(com0com)"]
-    NM -->|"COM21"| RL["quickprs radio relay"]
-    RL -->|"COM6, Bluetooth SPP"| R["XG-100P"]
-    RL --> LOG[("read.jsonl")]
-```
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/relay-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="images/relay-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="images/relay-dark.svg">
+  <img alt="Harris RPM opens COM20, one end of a virtual null-modem pair made by com0com. quickprs radio relay opens the other end, COM21, and the radio on COM6 over Bluetooth SPP. It passes every byte across and writes read.jsonl." src="images/relay.svg">
+</picture>
 
 ```bash
 quickprs radio relay --pc-port COM21 --radio-port COM6 --log read.jsonl --note "RPM extract"
@@ -214,22 +193,12 @@ saved as a capture too (`replay.jsonl` by default), so `analyze` and
 
 ## Next steps
 
-```mermaid
----
-config:
-  look: classic
-  theme: base
-  htmlLabels: false
-  flowchart: {wrappingWidth: 900, padding: 16, diagramPadding: 10, nodeSpacing: 30, rankSpacing: 42}
-  themeVariables: {primaryColor: "#1b2733", primaryTextColor: "#e6edf3", primaryBorderColor: "#3fb68b", lineColor: "#7d8794", clusterBkg: "#8b949e1f", clusterBorder: "#8b949e80", titleColor: "#737d88", edgeLabelBackground: "#303a46"}
-  themeCSS: ".node rect, .cluster rect {rx: 8px; ry: 8px} .edgeLabel rect, .edgeLabel .background {opacity: 1; fill: #303a46; rx: 5px} .edgeLabel text, .edgeLabel tspan {fill: #e6edf3; font-size: 14px} .cluster-label text, .cluster-label tspan {font-weight: 600}"
----
-flowchart TB
-    A["capture RPM<br/>extracting"] --> B["replay the read"]
-    B -->|"same answers"| C["read a radio<br/>with QuickPRS"]
-    B -->|"answers differ"| D["decode the<br/>framing and commands"] --> C
-    C --> E["capture RPM<br/>writing"] --> F["write a radio<br/>with QuickPRS"]
-```
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/next-steps-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="images/next-steps-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="images/next-steps-dark.svg">
+  <img alt="Capture RPM extracting, then replay the read. If the answers are the same, read a radio with QuickPRS. If they differ, decode the framing and commands first. After that capture RPM writing, and last write a radio with QuickPRS." src="images/next-steps.svg">
+</picture>
 
 Writing comes last, and only once reading works and the write session is
 understood byte for byte. A bad write can leave a radio unusable.

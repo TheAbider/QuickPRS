@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="358" height="326" viewBox="0 0 358 326" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" role="img"><title>Harris RPM talks to the XG-100P through the Windows Bluetooth stack, over COM6 and Bluetooth SPP. The stack also sends an HCI trace to btvs.exe -Mode Wireshark, which serves it on TCP port 24352. quickprs radio sniff reads it there and writes read.jsonl.</title>
+<path d="M100.5 43L100.5 78" fill="none" stroke="#818b98" stroke-width="1.5"/>
+<path d="M205.5 112L259 112" fill="none" stroke="#818b98" stroke-width="1.5"/>
+<path d="M100.5 141L100.5 178" fill="none" stroke="#818b98" stroke-width="1.5" stroke-dasharray="4 4"/>
+<path d="M100.5 241L100.5 278" fill="none" stroke="#818b98" stroke-width="1.5"/>
+<path d="M200.5 304L259 304" fill="none" stroke="#818b98" stroke-width="1.5"/>
+<rect x="0.5" y="1" width="200" height="42" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="100.5" y="27" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Harris RPM</text>
+<rect x="0.5" y="83" width="200" height="58" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="100.5" y="107" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Windows</text>
+<text x="100.5" y="127" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Bluetooth stack</text>
+<rect x="264" y="83" width="93.5" height="58" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="310.75" y="117" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">XG-100P</text>
+<rect x="0.5" y="183" width="200" height="58" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="100.5" y="208" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">btvs.exe</text>
+<text x="100.5" y="226" font-size="13" text-anchor="middle" fill="#59636e">-Mode Wireshark</text>
+<rect x="0.5" y="283" width="200" height="42" rx="8" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="100.5" y="309" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">quickprs radio sniff</text>
+<rect x="264" y="283" width="93.5" height="42" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="310.75" y="309" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">read.jsonl</text>
+<path d="M100.5 83L96.3 75L104.7 75Z" fill="#818b98"/>
+<text x="112.5" y="66" font-size="13" fill="#59636e">COM6, Bluetooth SPP</text>
+<path d="M264 112L256 116.2L256 107.8Z" fill="#818b98"/>
+<path d="M200.5 112L208.5 107.8L208.5 116.2Z" fill="#818b98"/>
+<path d="M100.5 183L96.3 175L104.7 175Z" fill="#818b98"/>
+<text x="112.5" y="165" font-size="13" fill="#59636e">HCI trace</text>
+<path d="M100.5 283L96.3 275L104.7 275Z" fill="#818b98"/>
+<text x="112.5" y="265" font-size="13" fill="#59636e">TCP 24352</text>
+<path d="M264 304L256 308.2L256 299.8Z" fill="#818b98"/>
+</svg>

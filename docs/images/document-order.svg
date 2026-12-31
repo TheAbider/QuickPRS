@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="461" viewBox="0 0 720 461" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" role="img"><title>The twelve parts of a personality in order: header, systems, trunk sets, 6 bytes, conventional sets, options, name with user, band limits and radio type, group sets, P25 conventional sets, a list that is empty in every file seen so far, IDEN sets, tail.</title>
+<rect x=".5" y="1" width="719" height="459" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+<path d="M.5 38H719.5" stroke="#d1d9e0"/>
+<path d="M.5 75H719.5" stroke="#d1d9e0"/>
+<path d="M.5 112H719.5" stroke="#d1d9e0"/>
+<path d="M.5 148H719.5" stroke="#d1d9e0"/>
+<path d="M.5 185H719.5" stroke="#d1d9e0"/>
+<path d="M.5 239H719.5" stroke="#d1d9e0"/>
+<path d="M.5 275H719.5" stroke="#d1d9e0"/>
+<path d="M.5 312H719.5" stroke="#d1d9e0"/>
+<path d="M.5 349H719.5" stroke="#d1d9e0"/>
+<path d="M.5 386H719.5" stroke="#d1d9e0"/>
+<path d="M.5 423H719.5" stroke="#d1d9e0"/>
+<text x="28" y="23" font-size="13" text-anchor="end" fill="#59636e">1</text>
+<text x="44" y="24" font-size="15" font-weight="600" fill="#1f2328">Header</text>
+<text x="284" y="23" font-size="13" fill="#59636e">CPersonality: fields, radio type list</text>
+<text x="28" y="60" font-size="13" text-anchor="end" fill="#59636e">2</text>
+<text x="44" y="61" font-size="15" font-weight="600" fill="#1f2328">Systems</text>
+<text x="284" y="60" font-size="13" fill="#59636e">CConvSystem, CP25TrkSystem with its ECC list, CP25ConvSystem</text>
+<text x="28" y="97" font-size="13" text-anchor="end" fill="#59636e">3</text>
+<text x="44" y="98" font-size="15" font-weight="600" fill="#1f2328">Trunk sets</text>
+<text x="284" y="97" font-size="13" fill="#59636e">CTrunkSet, in it CTrunkChannel</text>
+<text x="28" y="134" font-size="13" text-anchor="end" fill="#59636e">4</text>
+<text x="44" y="135" font-size="15" font-weight="600" fill="#1f2328">6 bytes</text>
+<text x="28" y="170" font-size="13" text-anchor="end" fill="#59636e">5</text>
+<text x="44" y="171" font-size="15" font-weight="600" fill="#1f2328">Conventional sets</text>
+<text x="284" y="170" font-size="13" fill="#59636e">CConvSet, in it CConvChannel</text>
+<text x="28" y="207" font-size="13" text-anchor="end" fill="#59636e">6</text>
+<text x="44" y="208" font-size="15" font-weight="600" fill="#1f2328">Options</text>
+<text x="284" y="207" font-size="13" fill="#59636e">CGenRadioOpts, CP25tWanOpts, CPrgrmICall,</text>
+<text x="284" y="224" font-size="13" fill="#59636e">CPrgrmPhoneCall, CType99Opts, …</text>
+<text x="28" y="261" font-size="13" text-anchor="end" fill="#59636e">7</text>
+<text x="44" y="262" font-size="15" font-weight="600" fill="#1f2328">Name, user, band limits, radio type</text>
+<text x="28" y="297" font-size="13" text-anchor="end" fill="#59636e">8</text>
+<text x="44" y="298" font-size="15" font-weight="600" fill="#1f2328">Group sets</text>
+<text x="284" y="297" font-size="13" fill="#59636e">CP25GroupSet, in it CP25Group</text>
+<text x="28" y="334" font-size="13" text-anchor="end" fill="#59636e">9</text>
+<text x="44" y="335" font-size="15" font-weight="600" fill="#1f2328">P25 conventional sets</text>
+<text x="284" y="334" font-size="13" fill="#59636e">CP25ConvSet, in it CP25ConvChannel</text>
+<text x="28" y="371" font-size="13" text-anchor="end" fill="#59636e">10</text>
+<text x="44" y="372" font-size="15" font-weight="600" fill="#1f2328">A list</text>
+<text x="284" y="371" font-size="13" fill="#59636e">empty in every file seen so far</text>
+<text x="28" y="408" font-size="13" text-anchor="end" fill="#59636e">11</text>
+<text x="44" y="409" font-size="15" font-weight="600" fill="#1f2328">IDEN sets</text>
+<text x="284" y="408" font-size="13" fill="#59636e">CIdenDataSet, in it CDefaultIdenElem</text>
+<text x="28" y="445" font-size="13" text-anchor="end" fill="#59636e">12</text>
+<text x="44" y="446" font-size="15" font-weight="600" fill="#1f2328">Tail</text>
+<text x="284" y="445" font-size="13" fill="#59636e">radio options as XML, terminator</text>
+</svg>

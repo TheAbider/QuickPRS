@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="358" height="614" viewBox="0 0 358 614" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" role="img"><title>The twelve parts of a personality in order: header, systems, trunk sets, 6 bytes, conventional sets, options, name with user, band limits and radio type, group sets, P25 conventional sets, a list that is empty in every file seen so far, IDEN sets, tail.</title>
+<rect x=".5" y="1" width="357" height="612" rx="8" fill="#151b23" stroke="#3d444d"/>
+<path d="M.5 52H357.5" stroke="#3d444d"/>
+<path d="M.5 120H357.5" stroke="#3d444d"/>
+<path d="M.5 171H357.5" stroke="#3d444d"/>
+<path d="M.5 205H357.5" stroke="#3d444d"/>
+<path d="M.5 256H357.5" stroke="#3d444d"/>
+<path d="M.5 324H357.5" stroke="#3d444d"/>
+<path d="M.5 358H357.5" stroke="#3d444d"/>
+<path d="M.5 409H357.5" stroke="#3d444d"/>
+<path d="M.5 460H357.5" stroke="#3d444d"/>
+<path d="M.5 511H357.5" stroke="#3d444d"/>
+<path d="M.5 562H357.5" stroke="#3d444d"/>
+<text x="28" y="23" font-size="13" text-anchor="end" fill="#9198a1">1</text>
+<text x="44" y="24" font-size="15" font-weight="600" fill="#f0f6fc">Header</text>
+<text x="44" y="42" font-size="13" fill="#9198a1">CPersonality: fields, radio type list</text>
+<text x="28" y="74" font-size="13" text-anchor="end" fill="#9198a1">2</text>
+<text x="44" y="75" font-size="15" font-weight="600" fill="#f0f6fc">Systems</text>
+<text x="44" y="93" font-size="13" fill="#9198a1">CConvSystem, CP25TrkSystem</text>
+<text x="44" y="110" font-size="13" fill="#9198a1">with its ECC list, CP25ConvSystem</text>
+<text x="28" y="142" font-size="13" text-anchor="end" fill="#9198a1">3</text>
+<text x="44" y="143" font-size="15" font-weight="600" fill="#f0f6fc">Trunk sets</text>
+<text x="44" y="161" font-size="13" fill="#9198a1">CTrunkSet, in it CTrunkChannel</text>
+<text x="28" y="193" font-size="13" text-anchor="end" fill="#9198a1">4</text>
+<text x="44" y="194" font-size="15" font-weight="600" fill="#f0f6fc">6 bytes</text>
+<text x="28" y="227" font-size="13" text-anchor="end" fill="#9198a1">5</text>
+<text x="44" y="228" font-size="15" font-weight="600" fill="#f0f6fc">Conventional sets</text>
+<text x="44" y="246" font-size="13" fill="#9198a1">CConvSet, in it CConvChannel</text>
+<text x="28" y="278" font-size="13" text-anchor="end" fill="#9198a1">6</text>
+<text x="44" y="279" font-size="15" font-weight="600" fill="#f0f6fc">Options</text>
+<text x="44" y="297" font-size="13" fill="#9198a1">CGenRadioOpts, CP25tWanOpts, CPrgrmICall,</text>
+<text x="44" y="314" font-size="13" fill="#9198a1">CPrgrmPhoneCall, CType99Opts, …</text>
+<text x="28" y="346" font-size="13" text-anchor="end" fill="#9198a1">7</text>
+<text x="44" y="347" font-size="15" font-weight="600" fill="#f0f6fc">Name, user, band limits, radio type</text>
+<text x="28" y="380" font-size="13" text-anchor="end" fill="#9198a1">8</text>
+<text x="44" y="381" font-size="15" font-weight="600" fill="#f0f6fc">Group sets</text>
+<text x="44" y="399" font-size="13" fill="#9198a1">CP25GroupSet, in it CP25Group</text>
+<text x="28" y="431" font-size="13" text-anchor="end" fill="#9198a1">9</text>
+<text x="44" y="432" font-size="15" font-weight="600" fill="#f0f6fc">P25 conventional sets</text>
+<text x="44" y="450" font-size="13" fill="#9198a1">CP25ConvSet, in it CP25ConvChannel</text>
+<text x="28" y="482" font-size="13" text-anchor="end" fill="#9198a1">10</text>
+<text x="44" y="483" font-size="15" font-weight="600" fill="#f0f6fc">A list</text>
+<text x="44" y="501" font-size="13" fill="#9198a1">empty in every file seen so far</text>
+<text x="28" y="533" font-size="13" text-anchor="end" fill="#9198a1">11</text>
+<text x="44" y="534" font-size="15" font-weight="600" fill="#f0f6fc">IDEN sets</text>
+<text x="44" y="552" font-size="13" fill="#9198a1">CIdenDataSet, in it CDefaultIdenElem</text>
+<text x="28" y="584" font-size="13" text-anchor="end" fill="#9198a1">12</text>
+<text x="44" y="585" font-size="15" font-weight="600" fill="#f0f6fc">Tail</text>
+<text x="44" y="603" font-size="13" fill="#9198a1">radio options as XML, terminator</text>
+</svg>

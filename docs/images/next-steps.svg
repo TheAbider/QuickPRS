@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="330" viewBox="0 0 720 330" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" role="img"><title>Capture RPM extracting, then replay the read. If the answers are the same, read a radio with QuickPRS. If they differ, decode the framing and commands first. After that capture RPM writing, and last write a radio with QuickPRS.</title>
+<path d="M165.5 41L165.5 68" fill="none" stroke="#818b98" stroke-width="1.5"/>
+<path d="M165.5 113L165.5 140" fill="none" stroke="#818b98" stroke-width="1.5"/>
+<path d="M165.5 185L165.5 212" fill="none" stroke="#818b98" stroke-width="1.5"/>
+<path d="M165.5 257L165.5 284" fill="none" stroke="#818b98" stroke-width="1.5"/>
+<path d="M330.5 93L435 93" fill="none" stroke="#818b98" stroke-width="1.5"/>
+<path d="M579.8 133L579.8 157Q579.8 165 571.8 165L335.5 165" fill="none" stroke="#818b98" stroke-width="1.5"/>
+<rect x="0.5" y="1" width="330" height="40" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="165.5" y="26" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Capture RPM extracting</text>
+<rect x="0.5" y="73" width="330" height="40" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="165.5" y="98" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Replay the read</text>
+<rect x="0.5" y="145" width="330" height="40" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="165.5" y="170" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Read a radio with QuickPRS</text>
+<rect x="0.5" y="217" width="330" height="40" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="165.5" y="242" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Capture RPM writing</text>
+<rect x="0.5" y="289" width="330" height="40" rx="8" fill="#dafbe1" stroke="#4ac26b"/>
+<text x="165.5" y="314" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Write a radio with QuickPRS</text>
+<path d="M165.5 73L161.3 65L169.7 65Z" fill="#818b98"/>
+<path d="M165.5 145L161.3 137L169.7 137Z" fill="#818b98"/>
+<text x="177.5" y="132" font-size="13" fill="#59636e">same answers</text>
+<path d="M165.5 217L161.3 209L169.7 209Z" fill="#818b98"/>
+<path d="M165.5 289L161.3 281L169.7 281Z" fill="#818b98"/>
+<rect x="440" y="73" width="279.5" height="60" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="579.75" y="98" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Decode the framing</text>
+<text x="579.75" y="118" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">and commands</text>
+<path d="M440 93L432 97.2L432 88.8Z" fill="#818b98"/>
+<text x="385" y="85" font-size="13" text-anchor="middle" fill="#59636e">they differ</text>
+<path d="M330.5 165L338.5 160.8L338.5 169.2Z" fill="#818b98"/>
+</svg>

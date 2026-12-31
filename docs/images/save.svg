@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="208" viewBox="0 0 720 208" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" role="img"><title>When you edit something and save, QuickPRS walks the archive. If it follows the rules, it recomputes tags and counts and writes. If it did when loaded but does not anymore, it refuses to write with an UnsafeWriteError. If it never did, it writes the file unchanged, with a warning.</title>
+<path d="M75.5 90L75.5 111" fill="none" stroke="#818b98" stroke-width="1.5"/>
+<path d="M150.5 146L176 146" fill="none" stroke="#818b98" stroke-width="1.5"/>
+<path d="M176 30L176 178" fill="none" stroke="#818b98" stroke-width="1.5"/>
+<path d="M176 30L395 30" fill="none" stroke="#818b98" stroke-width="1.5"/>
+<path d="M176 104L395 104" fill="none" stroke="#818b98" stroke-width="1.5"/>
+<path d="M176 178L395 178" fill="none" stroke="#818b98" stroke-width="1.5"/>
+<rect x="0.5" y="30" width="150" height="60" rx="8" fill="#ffffff" stroke="#d1d9e0"/>
+<text x="75.5" y="55" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">You edit</text>
+<text x="75.5" y="75" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">and save</text>
+<rect x="0.5" y="116" width="150" height="60" rx="8" fill="#ddf4ff" stroke="#54aeff"/>
+<text x="75.5" y="141" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">QuickPRS walks</text>
+<text x="75.5" y="161" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">the archive</text>
+<path d="M75.5 116L71.3 108L79.7 108Z" fill="#818b98"/>
+<rect x="400" y="1" width="319.5" height="58" rx="8" fill="#dafbe1" stroke="#4ac26b"/>
+<text x="559.75" y="35" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Recompute tags and counts, then write</text>
+<path d="M400 30L392 34.2L392 25.8Z" fill="#818b98"/>
+<text x="188" y="22" font-size="13" fill="#59636e">it follows the rules</text>
+<rect x="400" y="75" width="319.5" height="58" rx="8" fill="#ffebe9" stroke="#ff8182"/>
+<text x="559.75" y="100" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Refuse to write</text>
+<text x="559.75" y="118" font-size="13" text-anchor="middle" fill="#59636e">UnsafeWriteError</text>
+<path d="M400 104L392 108.2L392 99.8Z" fill="#818b98"/>
+<text x="188" y="96" font-size="13" fill="#59636e">it did when loaded, not anymore</text>
+<rect x="400" y="149" width="319.5" height="58" rx="8" fill="#fff8c5" stroke="#d4a72c"/>
+<text x="559.75" y="174" font-size="15" font-weight="600" text-anchor="middle" fill="#1f2328">Write it unchanged, with a warning</text>
+<text x="559.75" y="192" font-size="13" text-anchor="middle" fill="#59636e">a layout of RPM that QuickPRS does not know</text>
+<path d="M400 178L392 182.2L392 173.8Z" fill="#818b98"/>
+<text x="188" y="170" font-size="13" fill="#59636e">it never did</text>
+</svg>

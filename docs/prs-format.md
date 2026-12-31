@@ -22,23 +22,12 @@ loader (`CArchive::ReadObject`) rejects a tag that doesn't point to the class
 it expects (`badIndex`, `badClass`) and a class written with a different
 schema (`badSchema`).
 
-```mermaid
----
-config:
-  look: classic
-  theme: base
-  htmlLabels: false
-  flowchart: {wrappingWidth: 900, padding: 16, diagramPadding: 10, nodeSpacing: 30, rankSpacing: 42}
-  themeVariables: {primaryColor: "#1b2733", primaryTextColor: "#e6edf3", primaryBorderColor: "#3fb68b", lineColor: "#7d8794", clusterBkg: "#8b949e1f", clusterBorder: "#8b949e80", titleColor: "#737d88", edgeLabelBackground: "#303a46"}
-  themeCSS: ".node rect, .cluster rect {rx: 8px; ry: 8px} .edgeLabel rect, .edgeLabel .background {opacity: 1; fill: #303a46; rx: 5px} .edgeLabel text, .edgeLabel tspan {fill: #e6edf3; font-size: 14px} .cluster-label text, .cluster-label tspan {font-weight: 600}"
----
-flowchart TB
-    A["FF FF, schema, name<br/>first CP25Group<br/>(class gets index n)"] --> B["object data"]
-    B --> C["0x8000 #124; n<br/>next CP25Group"]
-    C --> D["object data"]
-    D --> E["..."]
-    X["a class or object<br/>inserted earlier"] -.->|"shifts n and<br/>every later tag"| C
-```
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/class-tags-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="images/class-tags-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="images/class-tags-dark.svg">
+  <img alt="The first CP25Group starts with FF FF, the schema and the name, and its class gets index n. Every later one starts with the tag 0x8000 | n instead. A class or object that is inserted earlier shifts n, and with it every later tag." src="images/class-tags.svg">
+</picture>
 
 QuickPRS 1.0.x copied these tags from the source file, which only works as
 long as nothing before them changes. Since 1.1 it rebuilds them on every save.
@@ -47,54 +36,24 @@ long as nothing before them changes. Since 1.1 it rebuilds them on every save.
 
 RPM writes the parts of a personality in this order:
 
-```mermaid
----
-config:
-  look: classic
-  theme: base
-  htmlLabels: false
-  flowchart: {wrappingWidth: 900, padding: 16, diagramPadding: 10, nodeSpacing: 30, rankSpacing: 20}
-  themeVariables: {primaryColor: "#1b2733", primaryTextColor: "#e6edf3", primaryBorderColor: "#3fb68b", lineColor: "#7d8794", clusterBkg: "#8b949e1f", clusterBorder: "#8b949e80", titleColor: "#737d88", edgeLabelBackground: "#303a46"}
-  themeCSS: ".node rect, .cluster rect {rx: 8px; ry: 8px} .edgeLabel rect, .edgeLabel .background {opacity: 1; fill: #303a46; rx: 5px} .edgeLabel text, .edgeLabel tspan {fill: #e6edf3; font-size: 14px} .cluster-label text, .cluster-label tspan {font-weight: 600}"
----
-flowchart TB
-  P["CPersonality header<br/>fields, radio type list"]
-  S["systems list<br/>CConvSystem · CP25TrkSystem · CP25ConvSystem<br/>(P25 trunked systems hold their ECC list)"]
-  T["trunk sets<br/>CTrunkSet → CTrunkChannel"]
-  B6["6 bytes"]
-  C["conventional sets<br/>CConvSet → CConvChannel"]
-  O["options list<br/>CGenRadioOpts, CP25tWanOpts, CPrgrmICall,<br/>CPrgrmPhoneCall, CType99Opts, …"]
-  F["personality name, user,<br/>band limits, radio type"]
-  G["group sets<br/>CP25GroupSet → CP25Group"]
-  PC["P25 conventional sets<br/>CP25ConvSet → CP25ConvChannel"]
-  U["a list that is empty in every file seen so far"]
-  I["IDEN sets<br/>CIdenDataSet → CDefaultIdenElem"]
-  X["tail: radio options XML, terminator"]
-  P --> S --> T --> B6 --> C --> O --> F --> G --> PC --> U --> I --> X
-```
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/document-order-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="images/document-order-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="images/document-order-dark.svg">
+  <img alt="The twelve parts of a personality in order: header, systems, trunk sets, 6 bytes, conventional sets, options, name with user, band limits and radio type, group sets, P25 conventional sets, a list that is empty in every file seen so far, IDEN sets, tail." src="images/document-order.svg">
+</picture>
 
 Trunk channels are stored as RPM shows them: transmit is the site's uplink
 (806 MHz on an 800 MHz system) and receive the downlink (851 MHz).
 
 ## What happens on save
 
-```mermaid
----
-config:
-  look: classic
-  theme: base
-  htmlLabels: false
-  flowchart: {wrappingWidth: 900, padding: 16, diagramPadding: 10, nodeSpacing: 30, rankSpacing: 42}
-  themeVariables: {primaryColor: "#1b2733", primaryTextColor: "#e6edf3", primaryBorderColor: "#3fb68b", lineColor: "#7d8794", clusterBkg: "#8b949e1f", clusterBorder: "#8b949e80", titleColor: "#737d88", edgeLabelBackground: "#303a46"}
-  themeCSS: ".node rect, .cluster rect {rx: 8px; ry: 8px} .edgeLabel rect, .edgeLabel .background {opacity: 1; fill: #303a46; rx: 5px} .edgeLabel text, .edgeLabel tspan {fill: #e6edf3; font-size: 14px} .cluster-label text, .cluster-label tspan {font-weight: 600}"
----
-flowchart TB
-    E["edit"] --> W["walk the archive"]
-    W -->|"follows"| R["recompute tags and counts"]
-    R --> OK["write"]
-    W -->|"no longer follows,<br/>but did when loaded"| NO["refuse to write<br/>(UnsafeWriteError)"]
-    W -->|"never followed<br/>(unknown RPM layout)"| PASS["write unchanged,<br/>with a warning"]
-```
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="images/save-phone-dark.svg">
+  <source media="(max-width: 600px)" srcset="images/save-phone.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="images/save-dark.svg">
+  <img alt="When you edit something and save, QuickPRS walks the archive. If it follows the rules, it recomputes tags and counts and writes. If it did when loaded but does not anymore, it refuses to write with an UnsafeWriteError. If it never did, it writes the file unchanged, with a warning." src="images/save.svg">
+</picture>
 
 `quickprs repair` rewrites the stale tags and counts in a file saved by
 QuickPRS 1.0.x.

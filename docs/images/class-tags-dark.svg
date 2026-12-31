@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="195" viewBox="0 0 720 195" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif" role="img"><title>The first CP25Group starts with FF FF, the schema and the name, and its class gets index n. Every later one starts with the tag 0x8000 | n instead. A class or object that is inserted earlier shifts n, and with it every later tag.</title>
+<path d="M370.5 136L370.5 97" fill="none" stroke="#7d8590" stroke-width="1.5" stroke-dasharray="4 4"/>
+<path d="M618.5 136L618.5 97" fill="none" stroke="#7d8590" stroke-width="1.5" stroke-dasharray="4 4"/>
+<rect x="0.5" y="48" width="184" height="44" rx="3" fill="#121d2f" stroke="#388bfd"/>
+<text x="92.5" y="75" font-size="15" font-weight="600" text-anchor="middle" fill="#f0f6fc">FF FF, schema, name</text>
+<rect x="184.5" y="48" width="124" height="44" rx="3" fill="#151b23" stroke="#3d444d"/>
+<text x="246.5" y="75" font-size="15" font-weight="600" text-anchor="middle" fill="#f0f6fc">object data</text>
+<rect x="308.5" y="48" width="124" height="44" rx="3" fill="#272115" stroke="#bb8009"/>
+<text x="370.5" y="75" font-size="15" font-weight="600" text-anchor="middle" fill="#f0f6fc">0x8000 | n</text>
+<rect x="432.5" y="48" width="124" height="44" rx="3" fill="#151b23" stroke="#3d444d"/>
+<text x="494.5" y="75" font-size="15" font-weight="600" text-anchor="middle" fill="#f0f6fc">object data</text>
+<rect x="556.5" y="48" width="124" height="44" rx="3" fill="#272115" stroke="#bb8009"/>
+<text x="618.5" y="75" font-size="15" font-weight="600" text-anchor="middle" fill="#f0f6fc">0x8000 | n</text>
+<rect x="680.5" y="48" width="39" height="44" rx="3" fill="#151b23" stroke="#3d444d"/>
+<text x="700" y="75" font-size="15" font-weight="600" text-anchor="middle" fill="#f0f6fc">…</text>
+<text x="2.5" y="20" font-size="13" fill="#9198a1">the first CP25Group:</text>
+<text x="2.5" y="38" font-size="13" fill="#9198a1">its class gets index n</text>
+<text x="310.5" y="38" font-size="13" fill="#9198a1">the next CP25Group</text>
+<text x="558.5" y="38" font-size="13" fill="#9198a1">and every later one</text>
+<rect x="308.5" y="136" width="372" height="58" rx="8" fill="#25171c" stroke="#da3633"/>
+<text x="494.5" y="161" font-size="15" font-weight="600" text-anchor="middle" fill="#f0f6fc">A class or object inserted earlier</text>
+<text x="494.5" y="179" font-size="13" text-anchor="middle" fill="#9198a1">shifts n, and with it every later tag</text>
+<path d="M370.5 92L374.7 100L366.3 100Z" fill="#7d8590"/>
+<path d="M618.5 92L622.7 100L614.3 100Z" fill="#7d8590"/>
+</svg>
