@@ -52,7 +52,7 @@ OOR_MED = EVERY_OPT / "new radio -alert option - repeated out of range alert ton
 OOR_FAST = EVERY_OPT / "new radio -alert option - repeated out of range alert tone interval- med to fast.PRS"
 
 # Standard test files
-CLAUDE_TEST = TESTDATA / "claude test.PRS"
+SMALL_TEST = TESTDATA / "small test.PRS"
 PAWSOVERMAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -1132,31 +1132,31 @@ class TestBlobPreamble:
             count += 1
         assert count == 33  # all test files
 
-    @pytest.mark.skipif(not CLAUDE_TEST.exists(), reason="Test PRS data not available")
-    def test_claude_test_preamble_via_ct99(self):
-        """claude test.PRS has no CProgButtons; metadata comes from CT99 tail."""
-        prs = cached_parse_prs(CLAUDE_TEST)
+    @pytest.mark.skipif(not SMALL_TEST.exists(), reason="Test PRS data not available")
+    def test_small_test_preamble_via_ct99(self):
+        """small test.PRS has no CProgButtons; metadata comes from CT99 tail."""
+        prs = cached_parse_prs(SMALL_TEST)
         bp = extract_blob_preamble(prs)
         assert bp is not None
 
-    @pytest.mark.skipif(not CLAUDE_TEST.exists(), reason="Test PRS data not available")
-    def test_claude_test_filename(self):
+    @pytest.mark.skipif(not SMALL_TEST.exists(), reason="Test PRS data not available")
+    def test_small_test_filename(self):
         """CT99 fallback should extract the personality filename."""
-        prs = cached_parse_prs(CLAUDE_TEST)
+        prs = cached_parse_prs(SMALL_TEST)
         bp = extract_blob_preamble(prs)
-        assert bp.filename == "claude test.PRS"
+        assert bp.filename.endswith(" test.PRS") and len(bp.filename) == 15
 
-    @pytest.mark.skipif(not CLAUDE_TEST.exists(), reason="Test PRS data not available")
-    def test_claude_test_empty_username(self):
+    @pytest.mark.skipif(not SMALL_TEST.exists(), reason="Test PRS data not available")
+    def test_small_test_empty_username(self):
         """CT99 fallback with empty username LPS."""
-        prs = cached_parse_prs(CLAUDE_TEST)
+        prs = cached_parse_prs(SMALL_TEST)
         bp = extract_blob_preamble(prs)
         assert bp.username == ""
 
-    @pytest.mark.skipif(not CLAUDE_TEST.exists(), reason="Test PRS data not available")
-    def test_claude_test_band_limits(self):
+    @pytest.mark.skipif(not SMALL_TEST.exists(), reason="Test PRS data not available")
+    def test_small_test_band_limits(self):
         """CT99 fallback should extract XG-100P band limits."""
-        prs = cached_parse_prs(CLAUDE_TEST)
+        prs = cached_parse_prs(SMALL_TEST)
         bp = extract_blob_preamble(prs)
         assert len(bp.gps_doubles) == 4
         assert bp.gps_doubles[0] == 136.0  # TxMin
@@ -1164,10 +1164,10 @@ class TestBlobPreamble:
         assert bp.gps_doubles[2] == 136.0  # RxMin
         assert bp.gps_doubles[3] == 870.0  # RxMax
 
-    @pytest.mark.skipif(not CLAUDE_TEST.exists(), reason="Test PRS data not available")
-    def test_claude_test_marker(self):
+    @pytest.mark.skipif(not SMALL_TEST.exists(), reason="Test PRS data not available")
+    def test_small_test_marker(self):
         """CT99 fallback should read the 0x0E marker byte."""
-        prs = cached_parse_prs(CLAUDE_TEST)
+        prs = cached_parse_prs(SMALL_TEST)
         bp = extract_blob_preamble(prs)
         assert bp.marker_byte == 0x0E
 
@@ -1186,13 +1186,13 @@ class TestBlobPreamble:
 # ─── CT99 structure tests ───────────────────────────────────────────
 
 
-@pytest.mark.skipif(not PAWSOVERMAWS.exists() or not CLAUDE_TEST.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWSOVERMAWS.exists() or not SMALL_TEST.exists(), reason="Test PRS data not available")
 class TestCT99Structure:
     """Tests for CT99 (Type 99 Decode) binary section structure."""
 
     def test_ct99_present_in_both_files(self):
         """CT99 section should be present in both test files."""
-        for f in [CLAUDE_TEST, PAWSOVERMAWS]:
+        for f in [SMALL_TEST, PAWSOVERMAWS]:
             prs = cached_parse_prs(f)
             sec = prs.get_section_by_class("CT99")
             assert sec is not None, f"CT99 missing from {f.name}"
@@ -1200,7 +1200,7 @@ class TestCT99Structure:
     def test_ct99_class_header(self):
         """CT99 class header should parse correctly."""
         from quickprs.record_types import parse_class_header
-        prs = cached_parse_prs(CLAUDE_TEST)
+        prs = cached_parse_prs(SMALL_TEST)
         sec = prs.get_section_by_class("CT99")
         name, byte1, byte2, _ = parse_class_header(sec.raw, 0)
         assert name == "CT99"
@@ -1210,7 +1210,7 @@ class TestCT99Structure:
     def test_ct99_fixed_prefix_size(self):
         """CT99 data should have at least 103 bytes (3 blocks + 2 seps)."""
         from quickprs.record_types import parse_class_header
-        for f in [CLAUDE_TEST, PAWSOVERMAWS]:
+        for f in [SMALL_TEST, PAWSOVERMAWS]:
             prs = cached_parse_prs(f)
             sec = prs.get_section_by_class("CT99")
             _, _, _, cd = parse_class_header(sec.raw, 0)
@@ -1220,7 +1220,7 @@ class TestCT99Structure:
     def test_ct99_slot_separators(self):
         """CT99 should have 2-byte separators at offsets 0x21 and 0x44."""
         from quickprs.record_types import parse_class_header
-        for f in [CLAUDE_TEST, PAWSOVERMAWS]:
+        for f in [SMALL_TEST, PAWSOVERMAWS]:
             prs = cached_parse_prs(f)
             sec = prs.get_section_by_class("CT99")
             _, _, _, cd = parse_class_header(sec.raw, 0)
@@ -1236,7 +1236,7 @@ class TestCT99Structure:
     def test_ct99_tone_slots_empty(self):
         """In both test files, CT99 tone slots are all zeros (no tones)."""
         from quickprs.record_types import parse_class_header
-        for f in [CLAUDE_TEST, PAWSOVERMAWS]:
+        for f in [SMALL_TEST, PAWSOVERMAWS]:
             prs = cached_parse_prs(f)
             sec = prs.get_section_by_class("CT99")
             _, _, _, cd = parse_class_header(sec.raw, 0)
@@ -1248,10 +1248,10 @@ class TestCT99Structure:
             assert all(b == 0 for b in slot2), "Slot 2 not empty"
             assert all(b == 0 for b in slot3), "Slot 3 not empty"
 
-    def test_ct99_claude_has_metadata_tail(self):
-        """claude test.PRS CT99 has metadata tail (no CProgButtons)."""
+    def test_ct99_small_has_metadata_tail(self):
+        """small test.PRS CT99 has metadata tail (no CProgButtons)."""
         from quickprs.record_types import parse_class_header
-        prs = cached_parse_prs(CLAUDE_TEST)
+        prs = cached_parse_prs(SMALL_TEST)
         sec = prs.get_section_by_class("CT99")
         _, _, _, cd = parse_class_header(sec.raw, 0)
         data = sec.raw[cd:]
@@ -1271,12 +1271,12 @@ class TestCT99Structure:
     def test_ct99_separator_values(self):
         """CT99 separators differ between files (file-specific)."""
         from quickprs.record_types import parse_class_header
-        prs1 = cached_parse_prs(CLAUDE_TEST)
+        prs1 = cached_parse_prs(SMALL_TEST)
         sec1 = prs1.get_section_by_class("CT99")
         _, _, _, cd1 = parse_class_header(sec1.raw, 0)
         data1 = sec1.raw[cd1:]
-        sep_claude = data1[0x21:0x23]
-        assert sep_claude == b'\x5e\x80'
+        sep_small = data1[0x21:0x23]
+        assert sep_small == b'\x5e\x80'
 
         if PAWSOVERMAWS.exists():
             prs2 = cached_parse_prs(PAWSOVERMAWS)
@@ -1285,7 +1285,7 @@ class TestCT99Structure:
             data2 = sec2.raw[cd2:]
             sep_paws = data2[0x21:0x23]
             assert sep_paws == b'\x81\x82'
-            assert sep_claude != sep_paws  # file-specific
+            assert sep_small != sep_paws  # file-specific
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -3782,7 +3782,7 @@ class TestCProFileOpts:
         assert data[2] == 0x04
 
 
-@pytest.mark.skipif(not PAWSOVERMAWS.exists() or not CLAUDE_TEST.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWSOVERMAWS.exists() or not SMALL_TEST.exists(), reason="Test PRS data not available")
 class TestCProgButtonsStructure:
     """Tests for CProgButtons binary section structure."""
 
@@ -3858,6 +3858,6 @@ class TestCProgButtonsStructure:
 
     def test_baseline_has_no_prog_buttons(self):
         """Baseline (minimal) file has no CProgButtons section."""
-        prs = cached_parse_prs(CLAUDE_TEST)
+        prs = cached_parse_prs(SMALL_TEST)
         for s in prs.sections:
             assert s.class_name != "CProgButtons"

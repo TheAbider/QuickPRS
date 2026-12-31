@@ -22,8 +22,8 @@ from quickprs.record_types import (
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
-RPM_FILES = sorted([p for p in (PAWS, CLAUDE) if p.exists()] +
+SMALL = TESTDATA / "small test.PRS"
+RPM_FILES = sorted([p for p in (PAWS, SMALL) if p.exists()] +
                    list((TESTDATA / "every option").glob("*.PRS")))
 
 

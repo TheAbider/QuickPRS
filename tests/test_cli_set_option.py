@@ -17,7 +17,7 @@ from quickprs.option_maps import (
 TESTDATA = Path(__file__).parent / "testdata"
 EVERY_OPT = TESTDATA / "every option"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 NEW_RADIO = TESTDATA / "every option" / "new radio - xg 100 portable .PRS"
 
 
@@ -31,7 +31,7 @@ def _copy_prs(src, tmp_path, name="test.PRS"):
 # ─── set_platform_option (option_maps.py) ────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists() or not NEW_RADIO.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists() or not NEW_RADIO.exists(), reason="Test PRS data not available")
 class TestSetPlatformOption:
     """Test the set_platform_option function directly."""
 
@@ -120,7 +120,7 @@ class TestSetPlatformOption:
 
     def test_set_option_no_xml_auto_creates(self):
         """Setting an option on a file without XML should auto-create it."""
-        prs = cached_parse_prs(str(CLAUDE))
+        prs = cached_parse_prs(str(SMALL))
         result = set_platform_option(prs, 'gps', 'gpsMode', 'ON')
         assert result is True
         # Verify XML was created
@@ -194,7 +194,7 @@ class TestSetPlatformOption:
 # ─── list_platform_options ───────────────────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestListPlatformOptions:
     """Test the list_platform_options function."""
 
@@ -210,7 +210,7 @@ class TestListPlatformOptions:
 
     def test_list_empty_for_no_xml(self):
         """List should return [] for a file without XML."""
-        prs = cached_parse_prs(str(CLAUDE))
+        prs = cached_parse_prs(str(SMALL))
         opts = list_platform_options(prs)
         assert opts == []
 
@@ -246,7 +246,7 @@ class TestListPlatformOptions:
 # ─── cmd_set_option (cli.py) ─────────────────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestCmdSetOption:
     """Test the set-option CLI command."""
 
@@ -261,7 +261,7 @@ class TestCmdSetOption:
 
     def test_list_no_xml(self, capsys):
         """--list on file without XML should return 1."""
-        result = cmd_set_option(str(CLAUDE), list_opts=True)
+        result = cmd_set_option(str(SMALL), list_opts=True)
         assert result == 1
 
     def test_read_option(self, capsys, tmp_path):
@@ -315,7 +315,7 @@ class TestCmdSetOption:
 
     def test_no_xml_auto_creates(self, capsys, tmp_path):
         """Setting on file without XML should auto-create default XML."""
-        path = _copy_prs(CLAUDE, tmp_path)
+        path = _copy_prs(SMALL, tmp_path)
         result = cmd_set_option(path, option_path='gps.gpsMode',
                                 value='ON')
         assert result == 0
@@ -405,7 +405,7 @@ class TestMultiFileInfo:
         assert "Processed 3 files" in out
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists() or not NEW_RADIO.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists() or not NEW_RADIO.exists(), reason="Test PRS data not available")
 class TestMultiFileValidate:
     """Test validate command with multiple files."""
 
@@ -435,7 +435,7 @@ class TestMultiFileValidate:
     def test_three_files(self, capsys):
         """Three valid files should all pass."""
         result = run_cli(["validate", str(PAWS), str(NEW_RADIO),
-                          str(CLAUDE)])
+                          str(SMALL)])
         out = capsys.readouterr().out
         assert "Batch validate:" in out
         assert "3 passed" in out

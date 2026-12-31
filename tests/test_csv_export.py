@@ -25,7 +25,7 @@ from quickprs.csv_export import (
 )
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -229,7 +229,7 @@ class TestExportIdenSets:
 
 # ─── export_options ─────────────────────────────────────────────────
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestExportOptions:
 
     def test_paws_has_options(self):
@@ -256,8 +256,8 @@ class TestExportOptions:
         assert len(rows) > 10
 
     def test_no_xml_returns_none(self):
-        """claude test.PRS has no XML — should return None."""
-        prs = cached_parse_prs(str(CLAUDE))
+        """small test.PRS has no XML: should return None."""
+        prs = cached_parse_prs(str(SMALL))
         with tempfile.TemporaryDirectory() as d:
             result = export_options(os.path.join(d, "o.csv"), prs)
         assert result is None
@@ -275,7 +275,7 @@ class TestExportOptions:
 
 # ─── export_systems ─────────────────────────────────────────────────
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestExportSystems:
 
     def test_paws_has_systems(self):
@@ -302,8 +302,8 @@ class TestExportSystems:
         assert len(rows) >= 2  # PAWS has at least 2 systems
 
     def test_simple_file_returns_none(self):
-        """claude test.PRS may not have system sections."""
-        prs = cached_parse_prs(str(CLAUDE))
+        """small test.PRS may not have system sections."""
+        prs = cached_parse_prs(str(SMALL))
         with tempfile.TemporaryDirectory() as d:
             result = export_systems(os.path.join(d, "s.csv"), prs)
         # Small file may not have system info
@@ -367,7 +367,7 @@ class TestFlattenConfig:
 
 # ─── collect_system_info ────────────────────────────────────────────
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestCollectSystemInfo:
 
     def test_paws_systems(self):
@@ -387,16 +387,16 @@ class TestCollectSystemInfo:
         for row in rows:
             assert len(row) == 4  # short_name, type, long_name, wacn
 
-    def test_claude_test_file(self):
+    def test_small_test_file(self):
         """Small file — may return empty or small list."""
-        prs = cached_parse_prs(str(CLAUDE))
+        prs = cached_parse_prs(str(SMALL))
         rows = collect_system_info(prs)
         assert isinstance(rows, list)
 
 
 # ─── export_ecc ──────────────────────────────────────────────────────
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestExportECC:
 
     def test_paws_has_ecc(self):
@@ -424,7 +424,7 @@ class TestExportECC:
         assert len(rows) >= 5  # PAWS has many ECC entries
 
     def test_simple_file_no_ecc(self):
-        prs = cached_parse_prs(str(CLAUDE))
+        prs = cached_parse_prs(str(SMALL))
         with tempfile.TemporaryDirectory() as d:
             result = export_ecc(os.path.join(d, "ecc.csv"), prs)
         # Small file likely has no ECC
@@ -433,7 +433,7 @@ class TestExportECC:
 
 # ─── export_preferred ────────────────────────────────────────────────
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestExportPreferred:
 
     def test_paws_has_preferred(self):
@@ -455,7 +455,7 @@ class TestExportPreferred:
                                   "IdenSet", "ChainTo"]
 
     def test_simple_file_preferred(self):
-        prs = cached_parse_prs(str(CLAUDE))
+        prs = cached_parse_prs(str(SMALL))
         with tempfile.TemporaryDirectory() as d:
             result = export_preferred(os.path.join(d, "pref.csv"), prs)
         assert result is None or "PREFERRED.csv" in result

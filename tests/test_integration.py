@@ -40,7 +40,7 @@ from quickprs.validation import (
 
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -69,13 +69,13 @@ def _get_trunk_sets(prs):
 # ═══════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 class TestSystemLifecycle:
 
     def test_add_validate_compare_remove(self):
         """Full lifecycle: inject P25 system, validate, compare, remove."""
-        prs_original = cached_parse_prs(CLAUDE)
-        prs_modified = cached_parse_prs(CLAUDE)
+        prs_original = cached_parse_prs(SMALL)
+        prs_modified = cached_parse_prs(SMALL)
 
         # Step 1: Inject a complete P25 trunked system
         config = P25TrkSystemConfig(
@@ -122,7 +122,7 @@ class TestSystemLifecycle:
 
     def test_add_conv_and_p25conv_systems(self):
         """Add both conventional and P25 conv systems."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         original_bytes = prs.to_bytes()
 
         # Add conventional analog system
@@ -158,7 +158,7 @@ class TestSystemLifecycle:
 
     def test_multiple_systems_then_remove_one(self):
         """Add 3 systems, remove the middle one, verify others intact."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         names = ["ALPHA", "BRAVO", "CHARLI"]
         for name in names:
@@ -220,10 +220,10 @@ class TestStressScenarios:
         assert any("128" in e[1] for e in [(ERROR, m) for _, m in issues
                                              if _ == ERROR])
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
     def test_large_group_set_injection(self):
-        """Inject 100 TGs into claude test and verify roundtrip."""
-        prs = cached_parse_prs(CLAUDE)
+        """Inject 100 TGs into small test and verify roundtrip."""
+        prs = cached_parse_prs(SMALL)
         tgs = [make_p25_group(i, f"TG{i:05d}", f"TG {i:05d} NAME")
                for i in range(100)]
         add_talkgroups(prs, "GROUP SE", tgs)
@@ -236,10 +236,10 @@ class TestStressScenarios:
         prs2 = parse_prs_bytes(modified)
         assert prs2.to_bytes() == modified
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
     def test_large_trunk_set_injection(self):
         """Inject 50 trunk channels."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         channels = [make_trunk_channel(851.0 + i * 0.025, 806.0 + i * 0.025)
                      for i in range(50)]
         tsets = _get_trunk_sets(prs)
@@ -252,10 +252,10 @@ class TestStressScenarios:
         prs2 = parse_prs_bytes(modified)
         assert prs2.to_bytes() == modified
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
     def test_many_sets_injection(self):
         """Add 5 group sets and 5 trunk sets."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         for i in range(5):
             gset = make_group_set(f"GS{i}", [(i * 100 + j, f"T{i}{j:02d}",
                                                f"TEST SET {i} TG {j}")
@@ -304,12 +304,12 @@ class TestStressScenarios:
 # ═══════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 class TestUndoWorkflow:
 
     def test_undo_via_bytes_snapshot(self):
         """Simulate undo: save bytes before modify, restore after."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         snapshot = prs.to_bytes()
 
         # Modify
@@ -329,7 +329,7 @@ class TestUndoWorkflow:
 
     def test_multiple_undo_levels(self):
         """Simulate multi-level undo with multiple snapshots."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         snapshots = [prs.to_bytes()]
 
         # Level 1: add 1 TG
@@ -358,13 +358,13 @@ class TestUndoWorkflow:
 # ═══════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestComparisonIntegration:
 
     def test_compare_before_after_group_add(self):
         """Adding groups shows CHANGED in comparison."""
-        prs_before = cached_parse_prs(CLAUDE)
-        prs_after = cached_parse_prs(CLAUDE)
+        prs_before = cached_parse_prs(SMALL)
+        prs_after = cached_parse_prs(SMALL)
 
         add_talkgroups(prs_after, "GROUP SE",
                         [make_p25_group(500, "COMP TG", "COMPARE TG")])
@@ -376,8 +376,8 @@ class TestComparisonIntegration:
 
     def test_compare_before_after_system_add(self):
         """Adding full system shows multiple ADDED entries."""
-        prs_before = cached_parse_prs(CLAUDE)
-        prs_after = cached_parse_prs(CLAUDE)
+        prs_before = cached_parse_prs(SMALL)
+        prs_after = cached_parse_prs(SMALL)
 
         config = P25TrkSystemConfig(
             system_name="DIFFSYS",
@@ -395,12 +395,12 @@ class TestComparisonIntegration:
         added = [d for d in diffs if d[0] == ADDED]
         assert len(added) >= 2  # at least system config + group/trunk set
 
-    def test_compare_pawsovermaws_vs_claude(self):
-        """PAWSOVERMAWS has significantly more data than claude test."""
-        diffs = compare_prs(cached_parse_prs(PAWS), cached_parse_prs(CLAUDE))
+    def test_compare_pawsovermaws_vs_small(self):
+        """PAWSOVERMAWS has significantly more data than small test."""
+        diffs = compare_prs(cached_parse_prs(PAWS), cached_parse_prs(SMALL))
 
         removed = [d for d in diffs if d[0] == REMOVED]
-        assert len(removed) >= 5  # Many sets/systems in PAWS not in claude
+        assert len(removed) >= 5  # Many sets/systems in PAWS not in small
 
         size_diffs = [d for d in diffs if d[1] == "File" and d[2] == "Size"]
         assert len(size_diffs) == 1
@@ -412,7 +412,7 @@ class TestComparisonIntegration:
 # ═══════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestValidationIntegration:
 
     def test_pawsovermaws_validates_clean(self):
@@ -422,9 +422,9 @@ class TestValidationIntegration:
         errors = [i for i in issues if i[0] == ERROR]
         assert len(errors) == 0
 
-    def test_claude_test_validates_clean(self):
-        """claude test.PRS has no validation errors."""
-        prs = cached_parse_prs(CLAUDE)
+    def test_small_test_validates_clean(self):
+        """small test.PRS has no validation errors."""
+        prs = cached_parse_prs(SMALL)
         issues = validate_prs(prs)
         errors = [i for i in issues if i[0] == ERROR]
         assert len(errors) == 0
@@ -439,7 +439,7 @@ class TestValidationIntegration:
 
     def test_validation_after_injection(self):
         """Modified file still validates after injection."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         config = P25TrkSystemConfig(
             system_name="VALID",
             long_name="VALIDATION TEST",
@@ -461,12 +461,12 @@ class TestValidationIntegration:
 # ═══════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestFileIO:
 
     def test_write_modified_and_reread(self, tmp_path):
         """Inject → write to disk → re-read → verify data intact."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         add_talkgroups(prs, "GROUP SE",
                         [make_p25_group(777, "IO TEST", "IO TEST TG")])
 
@@ -498,7 +498,7 @@ class TestFileIO:
 
     def test_backup_creation(self, tmp_path):
         """write_prs creates a .bak backup file."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         outpath = tmp_path / "backup_test.PRS"
         outpath.write_bytes(prs.to_bytes())
 
@@ -517,13 +517,13 @@ class TestFileIO:
 # ═══════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 class TestPreferredIntegration:
 
     def test_preferred_roundtrip_after_add(self):
         """Add preferred entries, verify they survive roundtrip."""
         from quickprs.record_types import PreferredSystemEntry
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         orig_entries, orig_iden, orig_chain = get_preferred_entries(prs)
 
@@ -551,14 +551,14 @@ class TestPreferredIntegration:
 
 class TestIdenDedup:
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
     def test_find_matching_iden_after_inject(self):
         """Inject IDEN set, then find_matching should detect it."""
         from quickprs.iden_library import (
             find_matching_iden_set, get_template,
         )
 
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         template = get_template("800-TDMA")
         iset = make_iden_set("8TDMA", template.entries)
         add_iden_set(prs, iset)
@@ -566,14 +566,14 @@ class TestIdenDedup:
         result = find_matching_iden_set(prs, "800-TDMA")
         assert result == "8TDMA"
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
     def test_no_match_different_band(self):
         """Inject 800 IDEN, looking for 700 should return None."""
         from quickprs.iden_library import (
             find_matching_iden_set, get_template,
         )
 
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         template = get_template("800-FDMA")
         iset = make_iden_set("8FDMA", template.entries)
         add_iden_set(prs, iset)
@@ -597,14 +597,14 @@ class TestIdenDedup:
             "Project 25 Phase I")
         assert key == "700-FDMA"
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
     def test_inject_two_systems_same_band_iden_reuse(self):
         """Two 800 MHz systems should be able to share the same IDEN set."""
         from quickprs.iden_library import (
             find_matching_iden_set, get_template,
         )
 
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         # First system with IDEN
         template = get_template("800-TDMA")
@@ -657,12 +657,12 @@ class TestIdenDedup:
 # ═══════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 class TestImportEdgeCases:
 
     def test_empty_talkgroup_list_still_injects_freqs(self):
         """System with frequencies but no talkgroups should still inject."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         config = P25TrkSystemConfig(
             system_name="NOGROUPS",
             long_name="NO GROUPS SYS",
@@ -685,7 +685,7 @@ class TestImportEdgeCases:
         """System with both ECC entries and IDEN set roundtrips."""
         from quickprs.iden_library import get_template
 
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         ecc = [
             EnhancedCCEntry(entry_type=3, system_id=892,
@@ -942,7 +942,7 @@ class TestCreateFromScratch:
 # ═══════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestModifyExisting:
 
     def test_modify_pawsovermaws_add_system(self):
@@ -1059,19 +1059,19 @@ class TestModifyExisting:
         prs2 = parse_prs_bytes(modified)
         assert prs2.to_bytes() == modified
 
-    def test_modify_claude_test_add_groups(self):
-        """Add talkgroups to claude test, verify P25ConvChannel preserved."""
+    def test_modify_small_test_add_groups(self):
+        """Add talkgroups to small test, verify P25ConvChannel preserved."""
         from quickprs.record_types import (
             parse_p25_conv_channel_section, parse_sets_from_sections,
         )
 
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         # Capture original P25ConvChannel data before modification
         pc_sec = prs.get_section_by_class("CP25ConvChannel")
         ps_sec = prs.get_section_by_class("CP25ConvSet")
-        assert pc_sec is not None, "claude test should have CP25ConvChannel"
-        assert ps_sec is not None, "claude test should have CP25ConvSet"
+        assert pc_sec is not None, "small test should have CP25ConvChannel"
+        assert ps_sec is not None, "small test should have CP25ConvSet"
         orig_pc_raw = pc_sec.raw
 
         orig_p25conv = parse_sets_from_sections(
@@ -1161,10 +1161,10 @@ class TestEdgeCases:
         assert len(errors) >= 1, "128 scan-enabled TGs should error"
         assert any("128" in e[1] for e in errors), "Error should mention 128"
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
     def test_max_trunk_channels(self):
         """Inject 1024 trunk frequencies in one set."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         channels = [make_trunk_channel(851.0 + i * 0.00625, 806.0 + i * 0.00625)
                      for i in range(1024)]
         tsets = _get_trunk_sets(prs)
@@ -1181,7 +1181,7 @@ class TestEdgeCases:
         # 1025 > 1024 limit, so this SHOULD error
         assert len(errors) >= 1, "1025 channels exceeds 1024 limit"
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
     def test_empty_names(self):
         """Inject with empty string names, verify defaults applied."""
         # make_p25_group: empty long_name defaults to short_name
@@ -1193,19 +1193,19 @@ class TestEdgeCases:
         assert channel.long_name == "TESTCH"
 
         # Inject group with empty name and verify roundtrip
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         add_talkgroups(prs, "GROUP SE", [group])
         modified = prs.to_bytes()
         prs2 = parse_prs_bytes(modified)
         assert prs2.to_bytes() == modified
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
     def test_unicode_names(self):
         """Try to inject non-ASCII names, verify truncation/handling."""
         # P25Group names are written as LPS (length-prefixed string).
         # Non-ASCII characters may raise or be silently truncated.
         # The important thing is that it doesn't crash and roundtrips.
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         # Short names are encoded to bytes — non-ASCII will fail at encode time
         # or be mangled. Test that we at least handle ASCII-safe truncation.
@@ -1253,10 +1253,10 @@ class TestEdgeCases:
         freq_errors = [i for i in issues if i[0] == ERROR and "bands" in i[1]]
         assert len(freq_errors) >= 1, "0.0 MHz should be caught as out-of-band"
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
     def test_duplicate_talkgroup_ids_different_sets(self):
         """Same talkgroup ID in different sets should be OK."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         # Add two group sets with overlapping TG IDs
         gset1 = make_group_set("SET1", [(100, "SET1TG", "SET 1 TG 100")])
@@ -1709,11 +1709,11 @@ class TestCrossValidation:
         assert reassembled == original, \
             f"Roundtrip mismatch: {len(original)} vs {len(reassembled)} bytes"
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
-    def test_claude_test_original_roundtrip(self):
-        """claude test.PRS should be byte-for-byte identical after parse->to_bytes."""
-        original = CLAUDE.read_bytes()
-        prs = cached_parse_prs(CLAUDE)
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
+    def test_small_test_original_roundtrip(self):
+        """small test.PRS should be byte-for-byte identical after parse->to_bytes."""
+        original = SMALL.read_bytes()
+        prs = cached_parse_prs(SMALL)
         reassembled = prs.to_bytes()
         assert reassembled == original, \
             f"Roundtrip mismatch: {len(original)} vs {len(reassembled)} bytes"

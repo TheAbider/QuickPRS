@@ -28,16 +28,16 @@ from quickprs.record_types import (
 )
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 
 
 # ─── CP25ConvSet parse tests ────────────────────────────────────────
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_p25_conv_set_parse():
     """CP25ConvSet section parses correctly (header + channel count)."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     sec = prs.get_section_by_class("CP25ConvSet")
     assert sec is not None
 
@@ -48,10 +48,10 @@ def test_p25_conv_set_parse():
     assert count == 1
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_p25_conv_set_roundtrip():
     """CP25ConvSet section rebuilds byte-identically."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     sec = prs.get_section_by_class("CP25ConvSet")
     _, _, _, ds = parse_class_header(sec.raw, 0)
     count, _ = read_uint16_le(sec.raw, ds)
@@ -63,10 +63,10 @@ def test_p25_conv_set_roundtrip():
 # ─── CP25ConvChannel parse tests ────────────────────────────────────
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_p25_conv_channel_header():
     """CP25ConvChannel section has correct header bytes."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     sec = prs.get_section_by_class("CP25ConvChannel")
     assert sec is not None
 
@@ -75,10 +75,10 @@ def test_p25_conv_channel_header():
     assert byte2 == 0x00
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_p25_conv_channel_parse_fields():
-    """Parse P25ConvChannel fields from claude test.PRS."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    """Parse P25ConvChannel fields from small test.PRS."""
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     set_sec = prs.get_section_by_class("CP25ConvSet")
     ch_sec = prs.get_section_by_class("CP25ConvChannel")
 
@@ -104,10 +104,10 @@ def test_p25_conv_channel_parse_fields():
     assert ch.long_name == "LONG NAME"
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_p25_conv_channel_flags():
     """P25ConvChannel flags decode correctly."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     set_sec = prs.get_section_by_class("CP25ConvSet")
     ch_sec = prs.get_section_by_class("CP25ConvChannel")
 
@@ -125,10 +125,10 @@ def test_p25_conv_channel_flags():
     assert ch.tx is True
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_p25_conv_set_metadata():
     """P25ConvSet metadata fields parse correctly."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     set_sec = prs.get_section_by_class("CP25ConvSet")
     ch_sec = prs.get_section_by_class("CP25ConvChannel")
 
@@ -150,10 +150,10 @@ def test_p25_conv_set_metadata():
 # ─── Roundtrip tests ────────────────────────────────────────────────
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_p25_conv_channel_section_roundtrip():
     """CP25ConvChannel section rebuilds byte-identically."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     set_sec = prs.get_section_by_class("CP25ConvSet")
     ch_sec = prs.get_section_by_class("CP25ConvChannel")
 
@@ -168,10 +168,10 @@ def test_p25_conv_channel_section_roundtrip():
     )
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_p25_conv_channel_record_roundtrip():
     """Individual P25ConvChannel record roundtrips."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     set_sec = prs.get_section_by_class("CP25ConvSet")
     ch_sec = prs.get_section_by_class("CP25ConvChannel")
 
@@ -195,10 +195,10 @@ def test_p25_conv_channel_record_roundtrip():
     assert ch2.trailer == ch.trailer
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_p25_conv_full_file_roundtrip():
     """Full file roundtrip with P25 conv channel sections intact."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     raw_original = prs.to_bytes()
     prs2 = parse_prs_bytes(raw_original)
     raw_rebuilt = prs2.to_bytes()
@@ -208,10 +208,10 @@ def test_p25_conv_full_file_roundtrip():
 # ─── parse_sets_from_sections helper ─────────────────────────────────
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_p25_conv_parse_sets_from_sections():
     """parse_sets_from_sections works with P25 conv sections."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     set_sec = prs.get_section_by_class("CP25ConvSet")
     ch_sec = prs.get_section_by_class("CP25ConvChannel")
 

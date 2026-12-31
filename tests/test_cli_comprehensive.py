@@ -17,7 +17,7 @@ import pytest
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 
 
 # ─── Every command --help ────────────────────────────────────────────

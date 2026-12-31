@@ -3,7 +3,7 @@
 Session-scoped fixtures parse each test file ONCE and share the result
 across all tests in the session.  Tests that only READ from the PRS
 should use these directly.  Tests that MODIFY the PRS should use the
-function-scoped variants (paws_prs_copy, claude_prs_copy) which return
+function-scoped variants (paws_prs_copy, small_prs_copy) which return
 a deep copy.
 
 The cached_parse_prs() function provides module-level caching for test
@@ -53,11 +53,11 @@ def paws_prs():
 
 
 @pytest.fixture(scope="session")
-def claude_prs():
-    """Cached parse of claude test.PRS (session-scoped, read-only)."""
-    prs_path = TESTDATA / "claude test.PRS"
+def small_prs():
+    """Cached parse of small test.PRS (session-scoped, read-only)."""
+    prs_path = TESTDATA / "small test.PRS"
     if not prs_path.exists():
-        pytest.skip("claude test.PRS not available")
+        pytest.skip("small test.PRS not available")
     from quickprs.prs_parser import parse_prs
     return parse_prs(str(prs_path))
 
@@ -78,9 +78,9 @@ def paws_prs_copy(paws_prs):
 
 
 @pytest.fixture
-def claude_prs_copy(claude_prs):
-    """Fresh deep copy of claude test.PRS for tests that modify it."""
-    return deepcopy(claude_prs)
+def small_prs_copy(small_prs):
+    """Fresh deep copy of small test.PRS for tests that modify it."""
+    return deepcopy(small_prs)
 
 
 @pytest.fixture

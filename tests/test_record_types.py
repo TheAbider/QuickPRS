@@ -42,7 +42,7 @@ from quickprs.record_types import (
 )
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -217,11 +217,11 @@ def test_iden_element_parse():
     print("  PASS: IdenElement parse + roundtrip")
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
-def test_claude_test_groups():
-    """Parse the simpler claude test.PRS group section."""
-    data = (TESTDATA / "claude test.PRS").read_bytes()
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
+def test_small_test_groups():
+    """Parse the simpler small test.PRS group section."""
+    data = (TESTDATA / "small test.PRS").read_bytes()
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
 
     # Get first count
     grp_set_sec = prs.get_section_by_class("CP25GroupSet")
@@ -244,9 +244,9 @@ def test_claude_test_groups():
     # Record roundtrip
     rebuilt = sets[0].groups[0].to_bytes()
     original = data[g_data_start:g_data_start + len(rebuilt)]
-    assert rebuilt == original, "claude test group roundtrip mismatch"
+    assert rebuilt == original, "small test group roundtrip mismatch"
 
-    print(f"  PASS: claude test.PRS groups: {sets[0].name} "
+    print(f"  PASS: small test.PRS groups: {sets[0].name} "
           f"with {len(sets[0].groups)} group(s)")
 
 
@@ -839,31 +839,31 @@ class TestConvBuilderAccuracy:
         built = config.build_data_section()
         assert built == raw, f"Mismatch: {_first_diff(built, raw)}"
 
-    def test_claude_test_conv(self):
-        """claude test conv system section."""
-        prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    def test_small_test_conv(self):
+        """small test conv system section."""
+        prs = cached_parse_prs(TESTDATA / "small test.PRS")
         raw = prs.sections[6].raw
         config = self._parse_and_build_conv(raw)
         built = config.build_data_section()
         assert built == raw, f"Mismatch: {_first_diff(built, raw)}"
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 class TestP25ConvBuilderAccuracy:
     """Byte-by-byte verification of P25ConvSystemConfig builders."""
 
-    def test_claude_test_data_section(self):
-        """P25Conv data section matches claude test section 8."""
-        prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    def test_small_test_data_section(self):
+        """P25Conv data section matches small test section 8."""
+        prs = cached_parse_prs(TESTDATA / "small test.PRS")
         raw = prs.sections[8].raw
         config = P25ConvSystemConfig(
             system_name='p25 conv', long_name='', conv_set_name='NEW')
         built = config.build_data_section()
         assert built == raw, f"Mismatch: {_first_diff(built, raw)}"
 
-    def test_claude_test_trailing_section(self):
-        """P25Conv trailing section matches claude test section 9."""
-        prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    def test_small_test_trailing_section(self):
+        """P25Conv trailing section matches small test section 9."""
+        prs = cached_parse_prs(TESTDATA / "small test.PRS")
         raw = prs.sections[9].raw
         config = P25ConvSystemConfig(
             system_name='p25 conv', long_name='', conv_set_name='NEW')
@@ -889,9 +889,9 @@ class TestSystemConfigPrefix:
                 count += 1
         assert count == 13, f"Expected 13 system configs, found {count}"
 
-    def test_claude_test_all_sections_same_prefix(self):
-        """All 3 system config data sections in claude test share the same prefix."""
-        prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    def test_small_test_all_sections_same_prefix(self):
+        """All 3 system config data sections in small test share the same prefix."""
+        prs = cached_parse_prs(TESTDATA / "small test.PRS")
         ref = SYSTEM_CONFIG_PREFIX
         count = 0
         for s in prs.sections:
@@ -2025,7 +2025,7 @@ class TestPreferredSystemEntry:
 # ─── NEW TESTS: System name parsers against test files ────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestSystemNameParsers:
     """parse_system_short_name, parse_system_long_name, parse_system_wan_name
     tested against both test files."""
@@ -2049,10 +2049,10 @@ class TestSystemNameParsers:
         # PAWSOVERMAWS has exactly 2 named system headers
         assert len(names) == 2, f"Expected 2 system headers, got {names}"
 
-    def test_short_name_claude_test(self):
-        """Parse short names from claude test.PRS."""
+    def test_short_name_small_test(self):
+        """Parse short names from small test.PRS."""
         from quickprs.record_types import parse_system_short_name
-        prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+        prs = cached_parse_prs(TESTDATA / "small test.PRS")
         names = []
         for sec in prs.sections:
             if sec.class_name in ("CP25TrkSystem", "CConvSystem",
@@ -2367,7 +2367,7 @@ def main():
         ("ConvChannel parse", test_conv_channel_parse),
         ("Conv section parse", test_conv_section_parse),
         ("IdenElement parse", test_iden_element_parse),
-        ("Claude test groups", test_claude_test_groups),
+        ("Small test groups", test_small_test_groups),
         ("ECC entries PAWSOVERMAWS", test_ecc_entries_pawsovermaws),
         ("ECC entry roundtrip", test_ecc_entry_roundtrip),
         ("ECC WASHOE details", test_ecc_washoe_details),

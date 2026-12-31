@@ -32,7 +32,7 @@ from quickprs.injector import (
 from quickprs.record_types import P25TrkSystemConfig, ConvSystemConfig
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -40,11 +40,11 @@ PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
 @pytest.fixture(scope="module")
-def claude_prs():
-    """Parse claude test.PRS once for the module."""
-    if not CLAUDE.exists():
-        pytest.skip("claude test.PRS not found")
-    return cached_parse_prs(CLAUDE)
+def small_prs():
+    """Parse small test.PRS once for the module."""
+    if not SMALL.exists():
+        pytest.skip("small test.PRS not found")
+    return cached_parse_prs(SMALL)
 
 
 @pytest.fixture(scope="module")
@@ -56,11 +56,11 @@ def paws_prs():
 
 
 @pytest.fixture(scope="module")
-def claude_bytes():
-    """Raw bytes of claude test.PRS."""
-    if not CLAUDE.exists():
-        pytest.skip("claude test.PRS not found")
-    return CLAUDE.read_bytes()
+def small_bytes():
+    """Raw bytes of small test.PRS."""
+    if not SMALL.exists():
+        pytest.skip("small test.PRS not found")
+    return SMALL.read_bytes()
 
 
 @pytest.fixture(scope="module")
@@ -79,42 +79,42 @@ def paws_bytes():
 class TestCompareIdentical:
     """Compare same file to itself via both compare_prs and compare_prs_files."""
 
-    def test_compare_prs_self_no_added(self, claude_prs):
+    def test_compare_prs_self_no_added(self, small_prs):
         """No ADDED diffs when comparing file to itself."""
-        diffs = compare_prs(claude_prs, claude_prs)
+        diffs = compare_prs(small_prs, small_prs)
         assert all(d[0] != ADDED for d in diffs)
 
-    def test_compare_prs_self_no_removed(self, claude_prs):
+    def test_compare_prs_self_no_removed(self, small_prs):
         """No REMOVED diffs when comparing file to itself."""
-        diffs = compare_prs(claude_prs, claude_prs)
+        diffs = compare_prs(small_prs, small_prs)
         assert all(d[0] != REMOVED for d in diffs)
 
-    def test_compare_prs_self_no_changed(self, claude_prs):
+    def test_compare_prs_self_no_changed(self, small_prs):
         """No CHANGED diffs when comparing file to itself."""
-        diffs = compare_prs(claude_prs, claude_prs)
+        diffs = compare_prs(small_prs, small_prs)
         assert all(d[0] != CHANGED for d in diffs)
 
-    def test_compare_prs_self_only_same(self, claude_prs):
+    def test_compare_prs_self_only_same(self, small_prs):
         """Only SAME entries when comparing file to itself."""
-        diffs = compare_prs(claude_prs, claude_prs)
+        diffs = compare_prs(small_prs, small_prs)
         assert all(d[0] == SAME for d in diffs)
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
     def test_compare_prs_files_self_no_added(self):
         """compare_prs_files with same path shows no ADDED."""
-        diffs = compare_prs_files(CLAUDE, CLAUDE)
+        diffs = compare_prs_files(SMALL, SMALL)
         assert all(d[0] != ADDED for d in diffs)
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
     def test_compare_prs_files_self_no_removed(self):
         """compare_prs_files with same path shows no REMOVED."""
-        diffs = compare_prs_files(CLAUDE, CLAUDE)
+        diffs = compare_prs_files(SMALL, SMALL)
         assert all(d[0] != REMOVED for d in diffs)
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
     def test_compare_prs_files_self_no_changed(self):
         """compare_prs_files with same path shows no CHANGED."""
-        diffs = compare_prs_files(CLAUDE, CLAUDE)
+        diffs = compare_prs_files(SMALL, SMALL)
         assert all(d[0] != CHANGED for d in diffs)
 
     @pytest.mark.skipif(not PAWS.exists(), reason="Test PRS data not available")
@@ -135,14 +135,14 @@ class TestCompareIdentical:
 # ═══════════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestCompareSystems:
     """System-level comparison: add/remove systems, cross-file diffs."""
 
     def test_added_p25_system_shows_added(self):
         """Adding a P25 system should produce ADDED diff."""
-        prs_before = cached_parse_prs(CLAUDE)
-        prs_after = cached_parse_prs(CLAUDE)
+        prs_before = cached_parse_prs(SMALL)
+        prs_after = cached_parse_prs(SMALL)
 
         config = P25TrkSystemConfig(
             system_name="CMPSYS",
@@ -163,8 +163,8 @@ class TestCompareSystems:
 
     def test_added_p25_system_name_in_diffs(self):
         """Added system's name appears in diff entries."""
-        prs_before = cached_parse_prs(CLAUDE)
-        prs_after = cached_parse_prs(CLAUDE)
+        prs_before = cached_parse_prs(SMALL)
+        prs_after = cached_parse_prs(SMALL)
 
         config = P25TrkSystemConfig(
             system_name="NEWSYS",
@@ -196,11 +196,11 @@ class TestCompareSystems:
         names = [d[2] for d in removed]
         assert "PSERN SEATTLE" in names
 
-    def test_paws_vs_claude_has_many_removed(self):
-        """PAWS has more systems, so comparing PAWS->CLAUDE shows REMOVED."""
+    def test_paws_vs_small_has_many_removed(self):
+        """PAWS has more systems, so comparing PAWS->SMALL shows REMOVED."""
         prs_paws = cached_parse_prs(PAWS)
-        prs_claude = cached_parse_prs(CLAUDE)
-        diffs = compare_prs(prs_paws, prs_claude)
+        prs_small = cached_parse_prs(SMALL)
+        diffs = compare_prs(prs_paws, prs_small)
 
         removed = [d for d in diffs if d[0] == REMOVED]
         assert len(removed) > 10  # PAWS has many more sections/systems
@@ -211,14 +211,14 @@ class TestCompareSystems:
 # ═══════════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestCompareSetLevel:
     """Set-level diffs: group sets, trunk sets, modifications."""
 
     def test_added_group_set_shows_added(self):
         """Adding a group set produces ADDED in group set category."""
-        prs_before = cached_parse_prs(CLAUDE)
-        prs_after = cached_parse_prs(CLAUDE)
+        prs_before = cached_parse_prs(SMALL)
+        prs_after = cached_parse_prs(SMALL)
 
         new_gset = make_group_set("NEWGRP", [
             (100, "GRP 1", "GROUP ONE"),
@@ -234,8 +234,8 @@ class TestCompareSetLevel:
 
     def test_added_trunk_set_shows_added(self):
         """Adding a trunk set produces ADDED in trunk set category."""
-        prs_before = cached_parse_prs(CLAUDE)
-        prs_after = cached_parse_prs(CLAUDE)
+        prs_before = cached_parse_prs(SMALL)
+        prs_after = cached_parse_prs(SMALL)
 
         new_tset = make_trunk_set("NEWTRK", [(851.0, 851.0), (852.0, 852.0)])
         add_trunk_set(prs_after, new_tset)
@@ -248,8 +248,8 @@ class TestCompareSetLevel:
 
     def test_added_group_set_detail_has_tg_count(self):
         """ADDED group set detail shows talkgroup count."""
-        prs_before = cached_parse_prs(CLAUDE)
-        prs_after = cached_parse_prs(CLAUDE)
+        prs_before = cached_parse_prs(SMALL)
+        prs_after = cached_parse_prs(SMALL)
 
         new_gset = make_group_set("DETSET", [
             (10, "D1", "DETAIL ONE"),
@@ -263,11 +263,11 @@ class TestCompareSetLevel:
                     if d[1] == "Group Set" and d[0] == ADDED]
         assert "3" in gs_added[0][3]  # "3 talkgroups"
 
-    def test_paws_vs_claude_group_set_differences(self):
-        """PAWS vs CLAUDE shows specific group set differences."""
+    def test_paws_vs_small_group_set_differences(self):
+        """PAWS vs SMALL shows specific group set differences."""
         prs_paws = cached_parse_prs(PAWS)
-        prs_claude = cached_parse_prs(CLAUDE)
-        diffs = compare_prs(prs_paws, prs_claude)
+        prs_small = cached_parse_prs(SMALL)
+        diffs = compare_prs(prs_paws, prs_small)
 
         gs_diffs = [d for d in diffs if d[1] == "Group Set"]
         assert len(gs_diffs) > 0
@@ -276,13 +276,13 @@ class TestCompareSetLevel:
         assert len(gs_removed) == 7  # PAWS has 7 sets, all different names
 
         gs_added = [d for d in gs_diffs if d[0] == ADDED]
-        assert len(gs_added) == 1  # claude has "GROUP SE"
+        assert len(gs_added) == 1  # small has "GROUP SE"
 
-    def test_paws_vs_claude_trunk_set_differences(self):
-        """PAWS vs CLAUDE shows trunk set removals."""
+    def test_paws_vs_small_trunk_set_differences(self):
+        """PAWS vs SMALL shows trunk set removals."""
         prs_paws = cached_parse_prs(PAWS)
-        prs_claude = cached_parse_prs(CLAUDE)
-        diffs = compare_prs(prs_paws, prs_claude)
+        prs_small = cached_parse_prs(SMALL)
+        diffs = compare_prs(prs_paws, prs_small)
 
         ts_diffs = [d for d in diffs if d[1] == "Trunk Set"]
         ts_removed = [d for d in ts_diffs if d[0] == REMOVED]
@@ -370,15 +370,15 @@ class TestFormatComparison:
 # ═══════════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestCompareConvSets:
     """Compare files with different conventional channel sets."""
 
-    def test_paws_vs_claude_conv_set_diffs(self):
-        """PAWS has conv sets that claude does not (FURRY WB, WA WIDE)."""
+    def test_paws_vs_small_conv_set_diffs(self):
+        """PAWS has conv sets that small does not (FURRY WB, WA WIDE)."""
         prs_paws = cached_parse_prs(PAWS)
-        prs_claude = cached_parse_prs(CLAUDE)
-        diffs = compare_prs(prs_paws, prs_claude)
+        prs_small = cached_parse_prs(SMALL)
+        diffs = compare_prs(prs_paws, prs_small)
 
         conv_diffs = [d for d in diffs if d[1] == "Conv Set"]
         removed = [d for d in conv_diffs if d[0] == REMOVED]
@@ -389,8 +389,8 @@ class TestCompareConvSets:
     def test_conv_set_detail_has_channel_count(self):
         """REMOVED conv set detail shows channel count."""
         prs_paws = cached_parse_prs(PAWS)
-        prs_claude = cached_parse_prs(CLAUDE)
-        diffs = compare_prs(prs_paws, prs_claude)
+        prs_small = cached_parse_prs(SMALL)
+        diffs = compare_prs(prs_paws, prs_small)
 
         wa_wide = [d for d in diffs
                    if d[1] == "Conv Set" and d[2] == "WA WIDE"]
@@ -403,15 +403,15 @@ class TestCompareConvSets:
 # ═══════════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestCompareIdenSets:
     """Compare files with different IDEN sets."""
 
-    def test_paws_vs_claude_iden_set_diffs(self):
-        """PAWS has IDEN sets that claude does not."""
+    def test_paws_vs_small_iden_set_diffs(self):
+        """PAWS has IDEN sets that small does not."""
         prs_paws = cached_parse_prs(PAWS)
-        prs_claude = cached_parse_prs(CLAUDE)
-        diffs = compare_prs(prs_paws, prs_claude)
+        prs_small = cached_parse_prs(SMALL)
+        diffs = compare_prs(prs_paws, prs_small)
 
         iden_diffs = [d for d in diffs if d[1] == "IDEN Set"]
         removed = [d for d in iden_diffs if d[0] == REMOVED]
@@ -420,11 +420,11 @@ class TestCompareIdenSets:
         assert "58544" in removed_names
         assert "92738" in removed_names
 
-    def test_claude_iden_set_added_in_reverse(self):
-        """Claude's IDEN set appears as ADDED when comparing PAWS->CLAUDE."""
+    def test_small_iden_set_added_in_reverse(self):
+        """Small's IDEN set appears as ADDED when comparing PAWS->SMALL."""
         prs_paws = cached_parse_prs(PAWS)
-        prs_claude = cached_parse_prs(CLAUDE)
-        diffs = compare_prs(prs_paws, prs_claude)
+        prs_small = cached_parse_prs(SMALL)
+        diffs = compare_prs(prs_paws, prs_small)
 
         iden_added = [d for d in diffs
                       if d[1] == "IDEN Set" and d[0] == ADDED]
@@ -434,8 +434,8 @@ class TestCompareIdenSets:
     def test_iden_detail_has_active_count(self):
         """IDEN set detail shows active element count."""
         prs_paws = cached_parse_prs(PAWS)
-        prs_claude = cached_parse_prs(CLAUDE)
-        diffs = compare_prs(prs_paws, prs_claude)
+        prs_small = cached_parse_prs(SMALL)
+        diffs = compare_prs(prs_paws, prs_small)
 
         bee00 = [d for d in diffs
                  if d[1] == "IDEN Set" and d[2] == "BEE00"]
@@ -444,55 +444,55 @@ class TestCompareIdenSets:
 
 
 # ═══════════════════════════════════════════════════════════════════════
-# 7. TestParseClaudeTest
+# 7. TestParseSmallTest
 # ═══════════════════════════════════════════════════════════════════════
 
 
-class TestParseClaudeTest:
-    """Parse claude test.PRS and verify structure."""
+class TestParseSmallTest:
+    """Parse small test.PRS and verify structure."""
 
-    def test_file_size(self, claude_prs):
-        assert claude_prs.file_size == 9652
+    def test_file_size(self, small_prs):
+        assert small_prs.file_size == 9652
 
-    def test_section_count(self, claude_prs):
-        assert len(claude_prs.sections) == 26
+    def test_section_count(self, small_prs):
+        assert len(small_prs.sections) == 26
 
-    def test_has_cpersonality(self, claude_prs):
-        sec = claude_prs.get_section_by_class("CPersonality")
+    def test_has_cpersonality(self, small_prs):
+        sec = small_prs.get_section_by_class("CPersonality")
         assert sec is not None
 
-    def test_cpersonality_is_first(self, claude_prs):
-        assert claude_prs.sections[0].class_name == "CPersonality"
+    def test_cpersonality_is_first(self, small_prs):
+        assert small_prs.sections[0].class_name == "CPersonality"
 
-    def test_exactly_one_cp25trksystem(self, claude_prs):
-        secs = claude_prs.get_sections_by_class("CP25TrkSystem")
+    def test_exactly_one_cp25trksystem(self, small_prs):
+        secs = small_prs.get_sections_by_class("CP25TrkSystem")
         assert len(secs) == 1
 
-    def test_exactly_one_cconvsystem(self, claude_prs):
-        secs = claude_prs.get_sections_by_class("CConvSystem")
+    def test_exactly_one_cconvsystem(self, small_prs):
+        secs = small_prs.get_sections_by_class("CConvSystem")
         assert len(secs) == 1
 
-    def test_exactly_one_cp25convsystem(self, claude_prs):
-        secs = claude_prs.get_sections_by_class("CP25ConvSystem")
+    def test_exactly_one_cp25convsystem(self, small_prs):
+        secs = small_prs.get_sections_by_class("CP25ConvSystem")
         assert len(secs) == 1
 
-    def test_get_section_by_class_returns_section(self, claude_prs):
-        sec = claude_prs.get_section_by_class("CTrunkChannel")
+    def test_get_section_by_class_returns_section(self, small_prs):
+        sec = small_prs.get_section_by_class("CTrunkChannel")
         assert sec is not None
         assert sec.class_name == "CTrunkChannel"
         assert len(sec.raw) > 0
 
-    def test_get_sections_by_class_returns_list(self, claude_prs):
-        secs = claude_prs.get_sections_by_class("CP25Group")
+    def test_get_sections_by_class_returns_list(self, small_prs):
+        secs = small_prs.get_sections_by_class("CP25Group")
         assert isinstance(secs, list)
         assert len(secs) == 1
 
-    def test_get_section_by_class_nonexistent(self, claude_prs):
-        result = claude_prs.get_section_by_class("nonexistent")
+    def test_get_section_by_class_nonexistent(self, small_prs):
+        result = small_prs.get_section_by_class("nonexistent")
         assert result is None
 
-    def test_get_sections_by_class_nonexistent(self, claude_prs):
-        result = claude_prs.get_sections_by_class("CSomethingFake")
+    def test_get_sections_by_class_nonexistent(self, small_prs):
+        result = small_prs.get_sections_by_class("CSomethingFake")
         assert result == []
 
 
@@ -553,15 +553,15 @@ class TestParsePawsovermaws:
 class TestParsePrsBytes:
     """Test parse_prs_bytes produces same structure as parse_prs."""
 
-    def test_bytes_parse_same_sections_claude(self, claude_prs, claude_bytes):
+    def test_bytes_parse_same_sections_small(self, small_prs, small_bytes):
         """parse_prs_bytes produces same section count as parse_prs."""
-        prs_from_bytes = parse_prs_bytes(claude_bytes)
-        assert len(prs_from_bytes.sections) == len(claude_prs.sections)
+        prs_from_bytes = parse_prs_bytes(small_bytes)
+        assert len(prs_from_bytes.sections) == len(small_prs.sections)
 
-    def test_bytes_parse_same_output_claude(self, claude_prs, claude_bytes):
+    def test_bytes_parse_same_output_small(self, small_prs, small_bytes):
         """parse_prs_bytes to_bytes produces original file bytes."""
-        prs_from_bytes = parse_prs_bytes(claude_bytes)
-        assert prs_from_bytes.to_bytes() == claude_bytes
+        prs_from_bytes = parse_prs_bytes(small_bytes)
+        assert prs_from_bytes.to_bytes() == small_bytes
 
     @pytest.mark.skipif(not PAWS.exists(), reason="Test PRS data not available")
     def test_bytes_parse_same_sections_paws(self, paws_prs, paws_bytes):
@@ -569,9 +569,9 @@ class TestParsePrsBytes:
         prs_from_bytes = parse_prs_bytes(paws_bytes)
         assert len(prs_from_bytes.sections) == len(paws_prs.sections)
 
-    def test_double_roundtrip_claude(self, claude_bytes):
+    def test_double_roundtrip_small(self, small_bytes):
         """to_bytes -> parse_prs_bytes -> to_bytes is stable."""
-        prs1 = parse_prs_bytes(claude_bytes)
+        prs1 = parse_prs_bytes(small_bytes)
         bytes1 = prs1.to_bytes()
         prs2 = parse_prs_bytes(bytes1)
         bytes2 = prs2.to_bytes()
@@ -586,10 +586,10 @@ class TestParsePrsBytes:
         bytes2 = prs2.to_bytes()
         assert bytes1 == bytes2
 
-    def test_class_names_match(self, claude_prs, claude_bytes):
+    def test_class_names_match(self, small_prs, small_bytes):
         """Section class names match between file and bytes parsing."""
-        prs_from_bytes = parse_prs_bytes(claude_bytes)
-        for i, sec in enumerate(claude_prs.sections):
+        prs_from_bytes = parse_prs_bytes(small_bytes)
+        for i, sec in enumerate(small_prs.sections):
             assert sec.class_name == prs_from_bytes.sections[i].class_name
 
 
@@ -601,23 +601,23 @@ class TestParsePrsBytes:
 class TestPRSFileMethods:
     """Test PRSFile methods: to_bytes, summary."""
 
-    def test_to_bytes_claude_exact(self, claude_prs, claude_bytes):
-        """to_bytes on claude test produces exact original file bytes."""
-        assert claude_prs.to_bytes() == claude_bytes
+    def test_to_bytes_small_exact(self, small_prs, small_bytes):
+        """to_bytes on small test produces exact original file bytes."""
+        assert small_prs.to_bytes() == small_bytes
 
     @pytest.mark.skipif(not PAWS.exists(), reason="Test PRS data not available")
     def test_to_bytes_paws_exact(self, paws_prs, paws_bytes):
         """to_bytes on PAWSOVERMAWS produces exact original file bytes."""
         assert paws_prs.to_bytes() == paws_bytes
 
-    def test_summary_claude_has_path(self, claude_prs):
+    def test_summary_small_has_path(self, small_prs):
         """summary() contains the file path."""
-        s = claude_prs.summary()
-        assert "claude test" in s
+        s = small_prs.summary()
+        assert "small test" in s
 
-    def test_summary_claude_has_section_count(self, claude_prs):
+    def test_summary_small_has_section_count(self, small_prs):
         """summary() contains the section count."""
-        s = claude_prs.summary()
+        s = small_prs.summary()
         assert "26" in s
 
     @pytest.mark.skipif(not PAWS.exists(), reason="Test PRS data not available")

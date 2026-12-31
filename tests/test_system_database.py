@@ -16,7 +16,7 @@ from quickprs.cli import run_cli, cmd_systems
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 
 
 # ─── Database integrity ─────────────────────────────────────────────

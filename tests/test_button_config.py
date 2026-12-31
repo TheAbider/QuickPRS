@@ -16,7 +16,7 @@ from quickprs.comparison import detailed_comparison, compare_prs
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 
 
 # ─── Button configurator data reading tests ─────────────────────────
@@ -42,12 +42,12 @@ class TestButtonConfigData:
                 assert "buttonName" in btn
                 assert "function" in btn
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
-    def test_read_prog_buttons_claude(self):
-        """Claude test file may or may not have platform config."""
-        prs = cached_parse_prs(CLAUDE)
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
+    def test_read_prog_buttons_small(self):
+        """Small test file may or may not have platform config."""
+        prs = cached_parse_prs(SMALL)
         config = extract_platform_config(prs)
-        # claude test.PRS has no platformConfig — this is expected
+        # small test.PRS has no platformConfig, as expected
         # The test verifies that extract_platform_config handles it
         # gracefully by returning None
         if config is not None:
@@ -290,14 +290,14 @@ class TestButtonConfigModify:
 # ─── Diff viewer data generation tests ──────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestDiffViewerData:
     """Test the data that feeds the diff viewer."""
 
     def test_detailed_comparison_identical(self):
         """Comparing a file to itself should show no diffs."""
-        prs_a = cached_parse_prs(CLAUDE)
-        prs_b = cached_parse_prs(CLAUDE)
+        prs_a = cached_parse_prs(SMALL)
+        prs_b = cached_parse_prs(SMALL)
         detail = detailed_comparison(prs_a, prs_b)
 
         assert detail['systems_a_only'] == []
@@ -307,9 +307,9 @@ class TestDiffViewerData:
         assert detail['conv_diffs'] == {}
 
     def test_detailed_comparison_different(self):
-        """PAWSOVERMAWS vs claude test should show differences."""
+        """PAWSOVERMAWS vs small test should show differences."""
         prs_a = cached_parse_prs(PAWS)
-        prs_b = cached_parse_prs(CLAUDE)
+        prs_b = cached_parse_prs(SMALL)
         detail = detailed_comparison(prs_a, prs_b)
 
         # Should have some differences
@@ -326,7 +326,7 @@ class TestDiffViewerData:
     def test_detailed_comparison_structure(self):
         """detailed_comparison should return correct dict structure."""
         prs_a = cached_parse_prs(PAWS)
-        prs_b = cached_parse_prs(CLAUDE)
+        prs_b = cached_parse_prs(SMALL)
         detail = detailed_comparison(prs_a, prs_b)
 
         assert 'systems_a_only' in detail
@@ -347,7 +347,7 @@ class TestDiffViewerData:
 
     def test_compare_prs_identical(self):
         """compare_prs with identical files has no ADDED/REMOVED."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         diffs = compare_prs(prs, prs)
         for dtype, cat, name, detail in diffs:
             assert dtype != "ADDED"
@@ -356,14 +356,14 @@ class TestDiffViewerData:
     def test_compare_prs_different(self):
         """compare_prs with different files should find diffs."""
         prs_a = cached_parse_prs(PAWS)
-        prs_b = cached_parse_prs(CLAUDE)
+        prs_b = cached_parse_prs(SMALL)
         diffs = compare_prs(prs_a, prs_b)
         assert len(diffs) > 0
 
     def test_talkgroup_diff_structure(self):
         """Talkgroup diffs should have 'added' and 'removed' lists."""
         prs_a = cached_parse_prs(PAWS)
-        prs_b = cached_parse_prs(CLAUDE)
+        prs_b = cached_parse_prs(SMALL)
         detail = detailed_comparison(prs_a, prs_b)
 
         for sys_name, td in detail['talkgroup_diffs'].items():
@@ -380,7 +380,7 @@ class TestDiffViewerData:
     def test_freq_diff_structure(self):
         """Frequency diffs should have 'added' and 'removed' lists."""
         prs_a = cached_parse_prs(PAWS)
-        prs_b = cached_parse_prs(CLAUDE)
+        prs_b = cached_parse_prs(SMALL)
         detail = detailed_comparison(prs_a, prs_b)
 
         for set_name, fd in detail['freq_diffs'].items():
@@ -392,7 +392,7 @@ class TestDiffViewerData:
     def test_option_diff_structure(self):
         """Option diffs should be (field, val_a, val_b) tuples."""
         prs_a = cached_parse_prs(PAWS)
-        prs_b = cached_parse_prs(CLAUDE)
+        prs_b = cached_parse_prs(SMALL)
         detail = detailed_comparison(prs_a, prs_b)
 
         for entry in detail['option_diffs']:
@@ -401,7 +401,7 @@ class TestDiffViewerData:
     def test_systems_both_are_in_both(self):
         """systems_both should only list systems present in both files."""
         prs_a = cached_parse_prs(PAWS)
-        prs_b = cached_parse_prs(CLAUDE)
+        prs_b = cached_parse_prs(SMALL)
         detail = detailed_comparison(prs_a, prs_b)
 
         # systems_both should not overlap with a_only or b_only
@@ -416,7 +416,7 @@ class TestDiffViewerData:
     def test_comparison_symmetry(self):
         """Swapping A and B should swap a_only/b_only lists."""
         prs_a = cached_parse_prs(PAWS)
-        prs_b = cached_parse_prs(CLAUDE)
+        prs_b = cached_parse_prs(SMALL)
         detail_ab = detailed_comparison(prs_a, prs_b)
         detail_ba = detailed_comparison(prs_b, prs_a)
 

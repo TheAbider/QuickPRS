@@ -21,7 +21,7 @@ from quickprs.freq_tools import (
 
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE_PRS = TESTDATA / "claude test.PRS"
+SMALL_PRS = TESTDATA / "small test.PRS"
 PAWS_PRS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -31,17 +31,17 @@ PAWS_PRS = TESTDATA / "PAWSOVERMAWS.PRS"
 class TestRunHealthCheck:
     """Test the main health check function."""
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_health_check_returns_list(self):
         """Health check returns a list of tuples."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         results = run_health_check(prs)
         assert isinstance(results, list)
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_health_check_tuple_format(self):
         """Each result is a (severity, category, message, suggestion) tuple."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         results = run_health_check(prs)
         for item in results:
             assert len(item) == 4
@@ -58,19 +58,19 @@ class TestRunHealthCheck:
         results = run_health_check(prs)
         assert isinstance(results, list)
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_health_check_no_crash(self):
         """Health check does not crash on either test file."""
-        for f in (CLAUDE_PRS, PAWS_PRS):
+        for f in (SMALL_PRS, PAWS_PRS):
             if f.exists():
                 prs = parse_prs(f)
                 results = run_health_check(prs)
                 assert isinstance(results, list)
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_health_check_severity_valid(self):
         """All severities are recognized values."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         results = run_health_check(prs)
         valid = {CRITICAL, WARN, INFO}
         for sev, _, _, _ in results:
@@ -157,34 +157,34 @@ class TestHelpers:
         pairs = _find_similar_names(["FIRE"])
         assert pairs == []
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_get_personality_name(self):
         """Personality name extraction works."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         name = _get_personality_name(prs)
         assert isinstance(name, str)
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_has_noaa_channels(self):
         """NOAA channel detection returns bool."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         conv_sets = _parse_conv_sets(prs)
         result = _has_noaa_channels(conv_sets)
         assert isinstance(result, bool)
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_has_interop_channels(self):
         """Interop channel detection returns bool."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         conv_sets = _parse_conv_sets(prs)
         trunk_sets = _parse_trunk_sets(prs)
         result = _has_interop_channels(conv_sets, trunk_sets)
         assert isinstance(result, bool)
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_has_emergency_tg(self):
         """Emergency TG detection returns bool."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         group_sets = _parse_group_sets(prs)
         result = _has_emergency_tg(group_sets)
         assert isinstance(result, bool)
@@ -196,17 +196,17 @@ class TestHelpers:
 class TestSuggestions:
     """Test configuration improvement suggestions."""
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_suggest_returns_list(self):
         """suggest_improvements returns a list."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         suggestions = suggest_improvements(prs)
         assert isinstance(suggestions, list)
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_suggest_tuple_format(self):
         """Each suggestion is (category, suggestion, command)."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         suggestions = suggest_improvements(prs)
         for item in suggestions:
             assert len(item) == 3
@@ -215,19 +215,19 @@ class TestSuggestions:
             assert isinstance(suggestion, str)
             assert isinstance(command, str)
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_suggest_commands_start_with_quickprs(self):
         """All CLI commands in suggestions start with 'quickprs'."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         suggestions = suggest_improvements(prs, filepath="test.PRS")
         for _, _, command in suggestions:
             assert command.startswith("quickprs"), \
                 f"Command should start with quickprs: {command}"
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_suggest_filepath_in_commands(self):
         """File path appears in suggestion commands."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         suggestions = suggest_improvements(prs, filepath="MY_RADIO.PRS")
         for _, _, command in suggestions:
             assert "MY_RADIO.PRS" in command
@@ -265,10 +265,10 @@ class TestSuggestions:
 class TestFreqMap:
     """Test frequency spectrum map generation."""
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_freq_map_returns_list(self):
         """Freq map returns a list of strings."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         lines = generate_freq_map(prs)
         assert isinstance(lines, list)
         for line in lines:
@@ -302,19 +302,19 @@ class TestFreqMap:
         # Both should produce same result
         assert len(lines_all) == len(lines_none)
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_freq_map_has_legend(self):
         """Freq map output includes a legend."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         lines = generate_freq_map(prs)
         text = "\n".join(lines)
         if "No frequencies" not in text:
             assert "Legend:" in text or "simplex" in text
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_freq_map_has_total(self):
         """Freq map output includes a total count."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         lines = generate_freq_map(prs)
         text = "\n".join(lines)
         if "No frequencies" not in text:
@@ -375,25 +375,25 @@ class TestFreqMap:
 class TestCLI:
     """Test CLI command dispatch for new commands."""
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_cmd_health(self):
         """cmd_health runs without error."""
         from quickprs.cli import cmd_health
-        rc = cmd_health(str(CLAUDE_PRS))
+        rc = cmd_health(str(SMALL_PRS))
         assert rc in (0, 1)
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_cmd_suggest(self):
         """cmd_suggest runs without error."""
         from quickprs.cli import cmd_suggest
-        rc = cmd_suggest(str(CLAUDE_PRS))
+        rc = cmd_suggest(str(SMALL_PRS))
         assert rc == 0
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_cmd_freq_map(self):
         """cmd_freq_map runs without error."""
         from quickprs.cli import cmd_freq_map
-        rc = cmd_freq_map(str(CLAUDE_PRS))
+        rc = cmd_freq_map(str(SMALL_PRS))
         assert rc == 0
 
     @pytest.mark.skipif(not PAWS_PRS.exists(), reason="Test data missing")
@@ -439,25 +439,25 @@ class TestCLI:
 class TestCLIDispatch:
     """Test CLI argument parsing for new commands."""
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_cli_health_dispatch(self):
         """CLI dispatches 'health' command correctly."""
         from quickprs.cli import run_cli
-        rc = run_cli(["health", str(CLAUDE_PRS)])
+        rc = run_cli(["health", str(SMALL_PRS)])
         assert rc in (0, 1)
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_cli_suggest_dispatch(self):
         """CLI dispatches 'suggest' command correctly."""
         from quickprs.cli import run_cli
-        rc = run_cli(["suggest", str(CLAUDE_PRS)])
+        rc = run_cli(["suggest", str(SMALL_PRS)])
         assert rc == 0
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_cli_freq_map_dispatch(self):
         """CLI dispatches 'freq-map' command correctly."""
         from quickprs.cli import run_cli
-        rc = run_cli(["freq-map", str(CLAUDE_PRS)])
+        rc = run_cli(["freq-map", str(SMALL_PRS)])
         assert rc == 0
 
     @pytest.mark.skipif(not PAWS_PRS.exists(), reason="Test data missing")
@@ -474,26 +474,26 @@ class TestCLIDispatch:
 class TestEdgeCases:
     """Edge cases and corner scenarios."""
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_health_check_categories_non_empty(self):
         """All categories in results are non-empty strings."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         results = run_health_check(prs)
         for _, cat, _, _ in results:
             assert len(cat) > 0
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_health_check_messages_non_empty(self):
         """All messages in results are non-empty strings."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         results = run_health_check(prs)
         for _, _, msg, _ in results:
             assert len(msg) > 0
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_suggestions_categories_non_empty(self):
         """All suggestion categories are non-empty."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         suggestions = suggest_improvements(prs)
         for cat, _, _ in suggestions:
             assert len(cat) > 0
@@ -515,10 +515,10 @@ class TestEdgeCases:
         assert "Do this" in text
         assert "quickprs cmd" in text
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_freq_map_no_band_filter(self):
         """No band filter shows all available bands."""
-        prs = cached_parse_prs(CLAUDE_PRS)
+        prs = cached_parse_prs(SMALL_PRS)
         lines = generate_freq_map(prs, band=None)
         assert isinstance(lines, list)
 

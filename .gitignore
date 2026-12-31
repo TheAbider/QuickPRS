@@ -20,9 +20,6 @@ __pycache__/
 *.swp
 *.swo
 
-# Claude
-.claude/
-
 # Test data (personal PRS files - not distributed)
 tests/testdata/*.PRS
 tests/testdata/*.PRS.bak

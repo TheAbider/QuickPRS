@@ -17,7 +17,7 @@ from quickprs.backup import (
 
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 
 
 def _make_test_prs(directory, name="test.PRS", content=b"TESTPRS"):
@@ -119,14 +119,14 @@ class TestCreateBackup:
             assert newest_content == f"v{MAX_BACKUPS + 2}".encode()
 
     def test_real_prs_file_backup(self):
-        if not CLAUDE.exists():
+        if not SMALL.exists():
             pytest.skip("test file not found")
         with tempfile.TemporaryDirectory() as d:
             # Copy test file to temp dir
             test_file = Path(d) / "test.PRS"
-            test_file.write_bytes(CLAUDE.read_bytes())
+            test_file.write_bytes(SMALL.read_bytes())
             result = create_backup(test_file)
-            assert Path(result).read_bytes() == CLAUDE.read_bytes()
+            assert Path(result).read_bytes() == SMALL.read_bytes()
 
 
 class TestListBackups:
@@ -280,12 +280,12 @@ class TestWriterIntegration:
     """Test that prs_writer creates auto-backups."""
 
     def test_write_creates_auto_backup(self):
-        if not CLAUDE.exists():
+        if not SMALL.exists():
             pytest.skip("test file not found")
         from conftest import cached_parse_prs
         from quickprs.prs_writer import write_prs
 
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "out.PRS"
             # First write — no backup (file doesn't exist yet)
@@ -300,12 +300,12 @@ class TestWriterIntegration:
             assert len(backups) >= 1
 
     def test_write_backup_false_no_auto_backup(self):
-        if not CLAUDE.exists():
+        if not SMALL.exists():
             pytest.skip("test file not found")
         from conftest import cached_parse_prs
         from quickprs.prs_writer import write_prs
 
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "out.PRS"
             write_prs(prs, out)

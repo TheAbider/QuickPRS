@@ -35,7 +35,7 @@ from quickprs.injector import (
 )
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -107,9 +107,9 @@ class TestEncryptionInjector:
 
     @pytest.fixture
     def prs_with_groups(self):
-        if not CLAUDE.exists():
+        if not SMALL.exists():
             pytest.skip("test file not found")
-        return deepcopy(cached_parse_prs(CLAUDE))
+        return deepcopy(cached_parse_prs(SMALL))
 
     def _get_group_sets(self, prs):
         grp_sec = prs.get_section_by_class("CP25Group")
@@ -286,9 +286,9 @@ class TestNACInjector:
 
     @pytest.fixture
     def prs_with_p25_conv(self):
-        if not CLAUDE.exists():
+        if not SMALL.exists():
             pytest.skip("test file not found")
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         if not prs.get_section_by_class("CP25ConvChannel"):
             pytest.skip("no P25 conv channels")
         return deepcopy(prs)
@@ -462,12 +462,12 @@ class TestScanPriorityReorder:
             reorder_preferred_entries(prs, bad)
 
     def test_reorder_no_preferred(self):
-        if not CLAUDE.exists():
+        if not SMALL.exists():
             pytest.skip("test file not found")
-        prs = deepcopy(cached_parse_prs(CLAUDE))
+        prs = deepcopy(cached_parse_prs(SMALL))
         entries, _, _ = get_preferred_entries(prs)
         if entries:
-            # claude test might have preferred entries
+            # small test might have preferred entries
             result = reorder_preferred_entries(
                 prs, [e.system_id for e in entries])
             assert result is True
@@ -525,10 +525,10 @@ class TestEncryptCLI:
 
     @pytest.fixture
     def prs_file(self, tmp_path):
-        if not CLAUDE.exists():
+        if not SMALL.exists():
             pytest.skip("test file not found")
         dest = tmp_path / "encrypt_test.PRS"
-        dest.write_bytes(CLAUDE.read_bytes())
+        dest.write_bytes(SMALL.read_bytes())
         return str(dest)
 
     def test_encrypt_all(self, prs_file):
@@ -598,13 +598,13 @@ class TestSetNacCLI:
 
     @pytest.fixture
     def prs_file(self, tmp_path):
-        if not CLAUDE.exists():
+        if not SMALL.exists():
             pytest.skip("test file not found")
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         if not prs.get_section_by_class("CP25ConvChannel"):
             pytest.skip("no P25 conv channels")
         dest = tmp_path / "nac_test.PRS"
-        dest.write_bytes(CLAUDE.read_bytes())
+        dest.write_bytes(SMALL.read_bytes())
         return str(dest)
 
     def test_set_nac_cli(self, prs_file):

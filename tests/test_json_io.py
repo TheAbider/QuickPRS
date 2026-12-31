@@ -17,7 +17,7 @@ from quickprs.json_io import (
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWSOVERMAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE_TEST = TESTDATA / "claude test.PRS"
+SMALL_TEST = TESTDATA / "small test.PRS"
 
 
 # ─── Export Tests ────────────────────────────────────────────────────
@@ -141,14 +141,14 @@ class TestExportPawsovermaws:
         assert total >= 100  # PAWSOVERMAWS has ~241 talkgroups
 
 
-class TestExportClaudeTest:
-    """Test JSON export of claude test.PRS."""
+class TestExportSmallTest:
+    """Test JSON export of small test.PRS."""
 
     @pytest.fixture
     def prs(self):
-        if not CLAUDE_TEST.exists():
-            pytest.skip("claude test.PRS not found")
-        return cached_parse_prs(CLAUDE_TEST)
+        if not SMALL_TEST.exists():
+            pytest.skip("small test.PRS not found")
+        return cached_parse_prs(SMALL_TEST)
 
     @pytest.fixture
     def exported(self, prs):
@@ -162,14 +162,14 @@ class TestExportClaudeTest:
         assert len(exported["systems"]) >= 1
 
     def test_has_p25_conv_sets(self, exported):
-        # claude test has P25 conv sets
+        # small test has P25 conv sets
         if "p25_conv_sets" in exported:
             for cs in exported["p25_conv_sets"]:
                 assert "name" in cs
                 assert "channels" in cs
 
     def test_export_to_file(self, prs, tmp_path):
-        out = tmp_path / "claude_test.json"
+        out = tmp_path / "small_test.json"
         export_json(prs, out)
         assert out.exists()
         data = json.loads(out.read_text(encoding='utf-8'))
@@ -689,13 +689,13 @@ class TestCLI:
         prs = parse_prs(prs_out)
         assert len(prs.sections) > 0
 
-    def test_export_claude_test(self, tmp_path):
-        if not CLAUDE_TEST.exists():
-            pytest.skip("claude test.PRS not found")
+    def test_export_small_test(self, tmp_path):
+        if not SMALL_TEST.exists():
+            pytest.skip("small test.PRS not found")
 
         from quickprs.cli import run_cli
-        out = tmp_path / "claude.json"
-        result = run_cli(["export-json", str(CLAUDE_TEST),
+        out = tmp_path / "small.json"
+        result = run_cli(["export-json", str(SMALL_TEST),
                           "-o", str(out)])
         assert result == 0
         data = json.loads(out.read_text(encoding='utf-8'))

@@ -12,7 +12,7 @@ from quickprs.reports import generate_summary_card
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 
 
 # ─── compute_statistics ─────────────────────────────────────────────
@@ -140,10 +140,10 @@ class TestComputeStatistics:
         assert fi['size_bytes'] > 0
         assert fi['sections'] > 0
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
-    def test_claude_test_file(self):
-        """Statistics work on claude test PRS."""
-        prs = cached_parse_prs(CLAUDE)
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
+    def test_small_test_file(self):
+        """Statistics work on small test PRS."""
+        prs = cached_parse_prs(SMALL)
         stats = compute_statistics(prs)
         assert isinstance(stats, dict)
         assert stats['file_info']['size_bytes'] > 0
@@ -239,11 +239,11 @@ class TestStatsCLI:
         out = capsys.readouterr().out
         assert "Radio Statistics" in out
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
-    def test_cli_stats_claude(self, capsys):
-        """stats command works on claude test."""
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
+    def test_cli_stats_small(self, capsys):
+        """stats command works on small test."""
         from quickprs.cli import run_cli
-        result = run_cli(["stats", str(CLAUDE)])
+        result = run_cli(["stats", str(SMALL)])
         assert result == 0
 
     def test_cli_stats_nonexistent(self):
@@ -316,11 +316,11 @@ class TestSummaryCard:
         finally:
             os.unlink(path)
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
-    def test_claude_test(self):
-        """Card works on claude test PRS."""
-        prs = cached_parse_prs(CLAUDE)
-        html = generate_summary_card(prs, source_path=str(CLAUDE))
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
+    def test_small_test(self):
+        """Card works on small test PRS."""
+        prs = cached_parse_prs(SMALL)
+        html = generate_summary_card(prs, source_path=str(SMALL))
         assert "<!DOCTYPE html>" in html
 
     def test_blank_prs(self):

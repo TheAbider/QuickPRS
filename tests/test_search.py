@@ -14,8 +14,8 @@ from conftest import cached_parse_prs
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
-ALL_PRS = [str(PAWS), str(CLAUDE)]
+SMALL = TESTDATA / "small test.PRS"
+ALL_PRS = [str(PAWS), str(SMALL)]
 
 
 # ─── search_freq ──────────────────────────────────────────────────────

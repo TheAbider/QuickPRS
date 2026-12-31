@@ -14,7 +14,7 @@ from quickprs.validation import validate_prs, ERROR
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 FREQS_CSV = TESTDATA / "test_freqs.csv"
 TGS_CSV = TESTDATA / "test_tgs.csv"
 CONV_CSV = TESTDATA / "test_conv_channels.csv"

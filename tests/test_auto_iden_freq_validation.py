@@ -25,7 +25,7 @@ from quickprs.builder import create_blank_prs
 from quickprs.iden_library import detect_p25_band
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE_PRS = TESTDATA / "claude test.PRS"
+SMALL_PRS = TESTDATA / "small test.PRS"
 PAWS_PRS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -614,12 +614,12 @@ def test_freq_validate_paws_no_crash():
     assert isinstance(issues, list)
 
 
-def test_freq_validate_claude_no_crash():
-    """Frequency validation runs on claude test without crash."""
-    if not CLAUDE_PRS.exists():
+def test_freq_validate_small_no_crash():
+    """Frequency validation runs on small test without crash."""
+    if not SMALL_PRS.exists():
         pytest.skip("test file not found")
     from conftest import cached_parse_prs
-    prs = cached_parse_prs(CLAUDE_PRS)
+    prs = cached_parse_prs(SMALL_PRS)
     issues = validate_frequencies(prs)
     assert isinstance(issues, list)
 

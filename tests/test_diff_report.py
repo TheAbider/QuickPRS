@@ -14,29 +14,29 @@ from quickprs.diff_report import (
 from quickprs.comparison import detailed_comparison
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
 # ─── generate_diff_report ───────────────────────────────────────────
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_diff_report_identical():
     """Report for identical files should show 'No changes detected'."""
-    prs = cached_parse_prs(CLAUDE)
+    prs = cached_parse_prs(SMALL)
     original_bytes = prs.to_bytes()
     report = generate_diff_report(original_bytes, prs)
     assert "No changes detected" in report
     assert "PERSONALITY CHANGE REPORT" in report
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_diff_report_after_injection():
     """Report should show changes after adding a group set."""
     from quickprs.injector import add_group_set, make_group_set
 
-    prs = cached_parse_prs(CLAUDE)
+    prs = cached_parse_prs(SMALL)
     original_bytes = prs.to_bytes()
 
     new_gset = make_group_set("DIFFTEST", [
@@ -52,10 +52,10 @@ def test_diff_report_after_injection():
     assert "Summary:" in report
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_diff_report_contains_size_info():
     """Report should include file size information."""
-    prs = cached_parse_prs(CLAUDE)
+    prs = cached_parse_prs(SMALL)
     original_bytes = prs.to_bytes()
     report = generate_diff_report(original_bytes, prs)
     assert "Before:" in report
@@ -63,10 +63,10 @@ def test_diff_report_contains_size_info():
     assert "bytes" in report
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_diff_report_output_to_file():
     """Report can be written to a file."""
-    prs = cached_parse_prs(CLAUDE)
+    prs = cached_parse_prs(SMALL)
     original_bytes = prs.to_bytes()
 
     with tempfile.NamedTemporaryFile(suffix=".txt", delete=False,
@@ -83,17 +83,17 @@ def test_diff_report_output_to_file():
         Path(tmp_path).unlink(missing_ok=True)
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(),
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(),
                      reason="Test PRS data not available")
 def test_diff_report_from_files():
     """generate_diff_report_from_files should work with file paths."""
-    report = generate_diff_report_from_files(PAWS, CLAUDE)
+    report = generate_diff_report_from_files(PAWS, SMALL)
     assert "PERSONALITY CHANGE REPORT" in report
     # Different files should show changes
     assert "Summary:" in report
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(),
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(),
                      reason="Test PRS data not available")
 def test_diff_report_from_files_output():
     """generate_diff_report_from_files writes to file when output given."""
@@ -102,7 +102,7 @@ def test_diff_report_from_files_output():
         tmp_path = f.name
 
     try:
-        report = generate_diff_report_from_files(PAWS, CLAUDE,
+        report = generate_diff_report_from_files(PAWS, SMALL,
                                                   output=tmp_path)
         content = Path(tmp_path).read_text(encoding='utf-8')
         assert "PERSONALITY CHANGE REPORT" in content
@@ -213,30 +213,30 @@ def test_format_change_summary_multiple_changes():
 # ─── CLI diff-report command ─────────────────────────────────────────
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_cli_diff_report(capsys):
     """CLI diff-report command should produce output."""
     from quickprs.cli import run_cli
-    result = run_cli(["diff-report", str(CLAUDE), str(CLAUDE)])
+    result = run_cli(["diff-report", str(SMALL), str(SMALL)])
     assert result == 0
     out = capsys.readouterr().out
     assert "PERSONALITY CHANGE REPORT" in out
     assert "No changes detected" in out
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(),
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(),
                      reason="Test PRS data not available")
 def test_cli_diff_report_different_files(capsys):
     """CLI diff-report with different files should show changes."""
     from quickprs.cli import run_cli
-    result = run_cli(["diff-report", str(PAWS), str(CLAUDE)])
+    result = run_cli(["diff-report", str(PAWS), str(SMALL)])
     assert result == 0
     out = capsys.readouterr().out
     assert "PERSONALITY CHANGE REPORT" in out
     assert "Summary:" in out
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_cli_diff_report_output_file(capsys):
     """CLI diff-report should support -o flag."""
     from quickprs.cli import run_cli
@@ -246,7 +246,7 @@ def test_cli_diff_report_output_file(capsys):
         tmp_path = f.name
 
     try:
-        result = run_cli(["diff-report", str(CLAUDE), str(CLAUDE),
+        result = run_cli(["diff-report", str(SMALL), str(SMALL),
                            "-o", tmp_path])
         assert result == 0
         assert Path(tmp_path).exists()
@@ -266,7 +266,7 @@ def test_cli_diff_report_missing_file(capsys):
 # ─── CLI rename command ──────────────────────────────────────────────
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_cli_rename_missing_set(capsys):
     """CLI rename with nonexistent set should return error."""
     from quickprs.cli import run_cli
@@ -274,7 +274,7 @@ def test_cli_rename_missing_set(capsys):
 
     with tempfile.NamedTemporaryFile(suffix=".PRS", delete=False) as f:
         tmp_path = f.name
-        shutil.copy2(CLAUDE, tmp_path)
+        shutil.copy2(SMALL, tmp_path)
 
     try:
         result = run_cli(["rename", tmp_path, "--set", "NONEXISTENT",
@@ -287,7 +287,7 @@ def test_cli_rename_missing_set(capsys):
 # ─── CLI sort command ────────────────────────────────────────────────
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_cli_sort_missing_set(capsys):
     """CLI sort with nonexistent set should return error."""
     from quickprs.cli import run_cli
@@ -295,7 +295,7 @@ def test_cli_sort_missing_set(capsys):
 
     with tempfile.NamedTemporaryFile(suffix=".PRS", delete=False) as f:
         tmp_path = f.name
-        shutil.copy2(CLAUDE, tmp_path)
+        shutil.copy2(SMALL, tmp_path)
 
     try:
         result = run_cli(["sort", tmp_path, "--set", "NONEXISTENT",

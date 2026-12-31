@@ -15,7 +15,7 @@ from quickprs.freq_tools import (
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 
 
 # ═══════════════════════════════════════════════════════════════════
@@ -396,7 +396,7 @@ class TestStatusIndicatorWithPRS:
         for item in results:
             assert len(item) == 4
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test data missing")
     def test_status_indicators_no_crash(self):
         """Status indicator application should not crash on real data.
 
@@ -407,7 +407,7 @@ class TestStatusIndicatorWithPRS:
         from quickprs.validation import validate_prs_detailed
         from quickprs.health_check import run_health_check
 
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         detailed = validate_prs_detailed(prs)
         assert isinstance(detailed, dict)

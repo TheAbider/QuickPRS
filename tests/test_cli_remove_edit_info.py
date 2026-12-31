@@ -13,7 +13,7 @@ from conftest import cached_parse_prs
 from quickprs.record_types import parse_personality_section
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -71,7 +71,7 @@ class TestRemoveSystem:
 # ─── cmd_remove: trunk-set ───────────────────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestRemoveTrunkSet:
     """Test removing trunk frequency sets."""
 
@@ -112,8 +112,8 @@ class TestRemoveTrunkSet:
 
     def test_remove_last_trunk_set(self, capsys, tmp_path):
         """Removing the only trunk set should remove sections entirely."""
-        path = _copy_prs(CLAUDE, tmp_path)
-        # Claude test has 1 trunk set
+        path = _copy_prs(SMALL, tmp_path)
+        # Small test has 1 trunk set
         from quickprs.cli import _parse_trunk_sets
         prs = parse_prs(path)
         sets = _parse_trunk_sets(prs)
@@ -130,7 +130,7 @@ class TestRemoveTrunkSet:
 # ─── cmd_remove: group-set ───────────────────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestRemoveGroupSet:
     """Test removing P25 talkgroup sets."""
 
@@ -163,7 +163,7 @@ class TestRemoveGroupSet:
 
     def test_remove_last_group_set(self, capsys, tmp_path):
         """Removing the only group set should remove sections entirely."""
-        path = _copy_prs(CLAUDE, tmp_path)
+        path = _copy_prs(SMALL, tmp_path)
         from quickprs.cli import _parse_group_sets
         prs = parse_prs(path)
         sets = _parse_group_sets(prs)
@@ -430,7 +430,7 @@ class TestEditRenameSet:
 # ─── cmd_info: enhanced / --detail ───────────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestInfoDetail:
     """Test the --detail flag for enhanced info output."""
 
@@ -497,7 +497,7 @@ class TestInfoDetail:
 
     def test_detail_simple_file(self, capsys):
         """Detail on simple file should not crash."""
-        result = cmd_info(str(CLAUDE), detail=True)
+        result = cmd_info(str(SMALL), detail=True)
         assert result == 0
         out = capsys.readouterr().out
         # Should still show size breakdown

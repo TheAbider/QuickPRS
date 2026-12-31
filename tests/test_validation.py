@@ -23,16 +23,16 @@ from quickprs.record_types import (
 
 
 TESTDATA = Path(__file__).parent.parent / "tests" / "testdata"
-CLAUDE_PRS = TESTDATA / "claude test.PRS"
+SMALL_PRS = TESTDATA / "small test.PRS"
 PAWS_PRS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
 # ─── validate_prs (flat) ─────────────────────────────────────────────
 
-@pytest.mark.skipif(not PAWS_PRS.exists() or not CLAUDE_PRS.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS_PRS.exists() or not SMALL_PRS.exists(), reason="Test PRS data not available")
 def test_validate_prs_no_crash():
     """validate_prs runs without crashing on both test files."""
-    for f in (CLAUDE_PRS, PAWS_PRS):
+    for f in (SMALL_PRS, PAWS_PRS):
         if f.exists():
             prs = cached_parse_prs(f)
             issues = validate_prs(prs)
@@ -41,10 +41,10 @@ def test_validate_prs_no_crash():
 
 def test_validate_prs_includes_conv_check():
     """validate_prs now includes conv set validation."""
-    if not CLAUDE_PRS.exists():
+    if not SMALL_PRS.exists():
         pytest.skip("test file not found")
-    prs = cached_parse_prs(CLAUDE_PRS)
-    # Should run without error; conv sets in claude test should be valid
+    prs = cached_parse_prs(SMALL_PRS)
+    # Should run without error; conv sets in small test should be valid
     issues = validate_prs(prs)
     assert isinstance(issues, list)
 
@@ -53,9 +53,9 @@ def test_validate_prs_includes_conv_check():
 
 def test_validate_detailed_returns_dict():
     """validate_prs_detailed returns a dict."""
-    if not CLAUDE_PRS.exists():
+    if not SMALL_PRS.exists():
         pytest.skip("test file not found")
-    prs = cached_parse_prs(CLAUDE_PRS)
+    prs = cached_parse_prs(SMALL_PRS)
     result = validate_prs_detailed(prs)
     assert isinstance(result, dict)
     for key, issues in result.items():
@@ -286,9 +286,9 @@ def test_invalid_tone():
 
 def test_validate_system_counts():
     """System count check runs on test file."""
-    if not CLAUDE_PRS.exists():
+    if not SMALL_PRS.exists():
         pytest.skip("test file not found")
-    prs = cached_parse_prs(CLAUDE_PRS)
+    prs = cached_parse_prs(SMALL_PRS)
     from quickprs.validation import _validate_system_counts
     issues = _validate_system_counts(prs)
     assert isinstance(issues, list)
@@ -307,13 +307,13 @@ def test_validate_ecc_on_paws():
 
 def test_validate_ecc_over_limit():
     """Injecting 31+ ECC entries triggers a warning."""
-    if not CLAUDE_PRS.exists():
+    if not SMALL_PRS.exists():
         pytest.skip("test file not found")
     from quickprs.injector import add_p25_trunked_system, make_group_set, make_trunk_set
     from quickprs.record_types import (
         P25TrkSystemConfig, EnhancedCCEntry,
     )
-    prs = cached_parse_prs(CLAUDE_PRS)
+    prs = cached_parse_prs(SMALL_PRS)
     # Create system with 31 ECC entries (over the 30 limit)
     ecc_list = [
         EnhancedCCEntry(channel_ref1=i, channel_ref2=i)
@@ -365,11 +365,11 @@ def test_validate_no_wacn_conflict_in_paws():
 
 def test_validate_wacn_conflict_detected():
     """Two systems with same WACN triggers a conflict warning."""
-    if not CLAUDE_PRS.exists():
+    if not SMALL_PRS.exists():
         pytest.skip("test file not found")
     from quickprs.injector import add_p25_trunked_system, make_group_set, make_trunk_set
     from quickprs.record_types import P25TrkSystemConfig
-    prs = cached_parse_prs(CLAUDE_PRS)
+    prs = cached_parse_prs(SMALL_PRS)
     # Add two systems with the same WAN name
     for name, long in [("SYS1", "SYSTEM ONE"), ("SYS2", "SYSTEM TWO")]:
         config = P25TrkSystemConfig(
@@ -421,11 +421,11 @@ def test_parse_wan_name_paws():
 
 def test_validate_combined_channel_limit():
     """Combined TG+conv channel count is checked against personality limit."""
-    if not CLAUDE_PRS.exists():
+    if not SMALL_PRS.exists():
         pytest.skip("test file not found")
-    prs = cached_parse_prs(CLAUDE_PRS)
+    prs = cached_parse_prs(SMALL_PRS)
     issues = validate_prs(prs)
-    # claude test is small — should not trigger combined limit
+    # a small radio does not trigger the combined limit
     combined_issues = [m for _, m in issues if "channels+talkgroups" in m]
     assert len(combined_issues) == 0
 
@@ -522,10 +522,10 @@ def test_validate_iden_dedup_warning():
     from quickprs.iden_library import get_template
     from quickprs.injector import add_iden_set
 
-    if not CLAUDE_PRS.exists():
+    if not SMALL_PRS.exists():
         pytest.skip("test file not found")
 
-    prs = cached_parse_prs(CLAUDE_PRS)
+    prs = cached_parse_prs(SMALL_PRS)
 
     # Add two identical IDEN sets with different names
     tmpl = get_template("800-TDMA")
@@ -545,10 +545,10 @@ def test_validate_iden_no_false_dedup():
     from quickprs.iden_library import get_template
     from quickprs.injector import add_iden_set
 
-    if not CLAUDE_PRS.exists():
+    if not SMALL_PRS.exists():
         pytest.skip("test file not found")
 
-    prs = cached_parse_prs(CLAUDE_PRS)
+    prs = cached_parse_prs(SMALL_PRS)
 
     fdma = get_template("800-FDMA")
     tdma = get_template("800-TDMA")
@@ -581,9 +581,9 @@ def test_validate_platform_config_paws_clean():
 
 def test_validate_platform_config_no_xml_no_crash():
     """Files without platformConfig should not crash validation."""
-    if not CLAUDE_PRS.exists():
+    if not SMALL_PRS.exists():
         pytest.skip("test file not found")
-    prs = cached_parse_prs(CLAUDE_PRS)
+    prs = cached_parse_prs(SMALL_PRS)
     issues = validate_prs(prs)
     # Should not crash, just return normal issues
     assert isinstance(issues, list)
@@ -849,11 +849,11 @@ def test_structure_paws_clean():
     assert len(issues) == 0, f"Unexpected structural issues: {issues}"
 
 
-def test_structure_claude_clean():
-    """claude test passes structural validation with no issues."""
-    if not CLAUDE_PRS.exists():
+def test_structure_small_clean():
+    """small test passes structural validation with no issues."""
+    if not SMALL_PRS.exists():
         pytest.skip("test file not found")
-    prs = cached_parse_prs(CLAUDE_PRS)
+    prs = cached_parse_prs(SMALL_PRS)
     issues = validate_structure(prs)
     assert len(issues) == 0, f"Unexpected structural issues: {issues}"
 
@@ -1009,13 +1009,13 @@ def test_structure_missing_companion():
 
 def test_structure_bad_set_crossref():
     """System referencing nonexistent trunk set triggers an error."""
-    if not CLAUDE_PRS.exists():
+    if not SMALL_PRS.exists():
         pytest.skip("test file not found")
     from quickprs.record_types import P25TrkSystemConfig
     from quickprs.injector import (
         add_p25_trunked_system, make_group_set, make_trunk_set,
     )
-    prs = cached_parse_prs(CLAUDE_PRS)
+    prs = cached_parse_prs(SMALL_PRS)
     config = P25TrkSystemConfig(
         system_name="BAD", long_name="BAD REFS",
         trunk_set_name="NOEXIST", group_set_name="NOGRP",

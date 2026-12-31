@@ -93,7 +93,7 @@ class TestDoubles:
         assert raw == bytes.fromhex("9a999999199f8a40")
 
     def test_known_frequency_462_56250(self):
-        """462.56250 MHz = 00 00 00 00 00 e9 7c 40 (from claude test.PRS)."""
+        """462.56250 MHz = 00 00 00 00 00 e9 7c 40 (from small test.PRS)."""
         raw = write_double_le(462.56250)
         assert raw == bytes.fromhex("0000000000e97c40")
 

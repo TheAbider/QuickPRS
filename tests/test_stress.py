@@ -31,7 +31,7 @@ from quickprs.prs_writer import write_prs
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 FREQS_CSV = TESTDATA / "test_freqs.csv"
 TGS_CSV = TESTDATA / "test_tgs.csv"
 CONV_CSV = TESTDATA / "test_conv_channels.csv"

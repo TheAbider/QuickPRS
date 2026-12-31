@@ -14,7 +14,7 @@ from quickprs.injector import merge_prs
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 CONV_CSV = TESTDATA / "test_conv_channels.csv"
 
 
@@ -185,11 +185,11 @@ class TestCmdMerge:
         assert result == 0
         assert Path(out_file).exists()
 
-    @pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
     def test_merge_into_paws(self, capsys, tmp_path):
-        """Merge claude test into PAWSOVERMAWS."""
+        """Merge small test into PAWSOVERMAWS."""
         target = _copy_prs(PAWS, tmp_path, "target.PRS")
-        result = cmd_merge(target, str(CLAUDE))
+        result = cmd_merge(target, str(SMALL))
         assert result == 0
 
     @pytest.mark.skipif(not PAWS.exists(), reason="Test PRS data not available")
@@ -294,7 +294,7 @@ class TestCmdMerge:
 # ─── Merge data integrity ────────────────────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestMergeDataIntegrity:
     """Verify that merged data is structurally correct."""
 
@@ -350,7 +350,7 @@ class TestMergeDataIntegrity:
         prs_before = cached_parse_prs(str(PAWS))
         p25_before = _get_system_names(prs_before, "CP25TrkSystem")
 
-        cmd_merge(target, str(CLAUDE))
+        cmd_merge(target, str(SMALL))
 
         prs_after = parse_prs(target)
         p25_after = _get_system_names(prs_after, "CP25TrkSystem")

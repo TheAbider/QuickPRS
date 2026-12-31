@@ -32,7 +32,7 @@ from quickprs.injector import (
 from quickprs.option_maps import extract_platform_xml
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -108,17 +108,17 @@ class TestExtractIdenTrailingData:
         trailing = extract_iden_trailing_data(sec.raw, first_count)
         assert b'00000000-2020-2020-2020-202020202020' in trailing
 
-    def test_claude_test_trailing_size(self):
-        """claude test.PRS has 1 IDEN set, trailing = 39 bytes."""
-        prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    def test_small_test_trailing_size(self):
+        """small test.PRS has 1 IDEN set, trailing = 39 bytes."""
+        prs = cached_parse_prs(TESTDATA / "small test.PRS")
         sec = prs.get_section_by_class("CDefaultIdenElem")
         first_count = _get_first_count(prs, "CIdenDataSet")
         trailing = extract_iden_trailing_data(sec.raw, first_count)
         assert len(trailing) == 39, f"Expected 39, got {len(trailing)}"
 
-    def test_claude_test_trailing_all_zeros(self):
-        """claude test.PRS trailing data is all zeros."""
-        prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    def test_small_test_trailing_all_zeros(self):
+        """small test.PRS trailing data is all zeros."""
+        prs = cached_parse_prs(TESTDATA / "small test.PRS")
         sec = prs.get_section_by_class("CDefaultIdenElem")
         first_count = _get_first_count(prs, "CIdenDataSet")
         trailing = extract_iden_trailing_data(sec.raw, first_count)
@@ -202,9 +202,9 @@ class TestIdenInjectionPreservesTrailing:
             f"Trailing data changed: {len(trailing_before)} -> {len(trailing_after)}"
         )
 
-    def test_claude_test_trailing_zeros_preserved(self):
-        """After IDEN injection on claude test.PRS, trailing zeros preserved."""
-        prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    def test_small_test_trailing_zeros_preserved(self):
+        """After IDEN injection on small test.PRS, trailing zeros preserved."""
+        prs = cached_parse_prs(TESTDATA / "small test.PRS")
         first_count = _get_first_count(prs, "CIdenDataSet")
         sec_before = prs.get_section_by_class("CDefaultIdenElem")
         trailing_before = extract_iden_trailing_data(sec_before.raw, first_count)

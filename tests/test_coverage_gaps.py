@@ -42,7 +42,7 @@ from quickprs.record_types import (
 
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -166,16 +166,16 @@ class TestCliErrors:
 
     def test_inject_no_subcommand(self, capsys):
         """inject without sub-subcommand should show help and return 1."""
-        if not CLAUDE.exists():
+        if not SMALL.exists():
             pytest.skip("test file not found")
-        result = run_cli(["inject", str(CLAUDE)])
+        result = run_cli(["inject", str(SMALL)])
         assert result == 1
 
     def test_bulk_edit_no_subcommand(self, capsys):
         """bulk-edit without sub-subcommand should show help and return 1."""
-        if not CLAUDE.exists():
+        if not SMALL.exists():
             pytest.skip("test file not found")
-        result = run_cli(["bulk-edit", str(CLAUDE)])
+        result = run_cli(["bulk-edit", str(SMALL)])
         assert result == 1
 
     def test_remove_invalid_type(self):
@@ -222,9 +222,9 @@ class TestCliErrors:
         assert result == 1
 
     def test_import_scanner_nonexistent_csv(self, capsys):
-        if not CLAUDE.exists():
+        if not SMALL.exists():
             pytest.skip("test file not found")
-        result = run_cli(["import-scanner", str(CLAUDE),
+        result = run_cli(["import-scanner", str(SMALL),
                           "--csv", "missing.csv"])
         assert result == 1
 
@@ -733,44 +733,44 @@ class TestLargeData:
 # ═══════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestCliBatch:
     """Batch mode CLI tests."""
 
     @pytest.fixture(autouse=True)
     def require_test_files(self):
-        if not CLAUDE.exists() or not PAWS.exists():
+        if not SMALL.exists() or not PAWS.exists():
             pytest.skip("test files not found")
 
     def test_info_multiple_files(self, capsys):
-        result = run_cli(["info", str(CLAUDE), str(PAWS)])
+        result = run_cli(["info", str(SMALL), str(PAWS)])
         assert result == 0
         out = capsys.readouterr().out
-        assert "claude test.PRS" in out
+        assert "small test.PRS" in out
         assert "PAWSOVERMAWS.PRS" in out
         assert "Processed 2 files" in out
 
     def test_validate_multiple_files(self, capsys):
-        result = run_cli(["validate", str(CLAUDE), str(PAWS)])
+        result = run_cli(["validate", str(SMALL), str(PAWS)])
         assert result in (0, 1)
         out = capsys.readouterr().out
         assert "Batch validate" in out
         assert "2 files" in out
 
     def test_capacity_multiple_files(self, capsys):
-        result = run_cli(["capacity", str(CLAUDE), str(PAWS)])
+        result = run_cli(["capacity", str(SMALL), str(PAWS)])
         assert result == 0
 
     def test_info_batch_with_missing(self, capsys):
         """Batch info with one missing file should still process others."""
-        result = run_cli(["info", str(CLAUDE), "missing.PRS", str(PAWS)])
+        result = run_cli(["info", str(SMALL), "missing.PRS", str(PAWS)])
         assert result == 1  # worst exit code = 1 from missing file
         out = capsys.readouterr().out
-        assert "claude test.PRS" in out
+        assert "small test.PRS" in out
 
     def test_validate_batch_with_missing(self, capsys):
         """Batch validate with one missing should report error count."""
-        result = run_cli(["validate", str(CLAUDE), "missing.PRS"])
+        result = run_cli(["validate", str(SMALL), "missing.PRS"])
         assert result == 1
         out = capsys.readouterr().out
         assert "1 errors" in out or "errors" in out

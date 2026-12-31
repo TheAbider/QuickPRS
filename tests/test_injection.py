@@ -1,6 +1,6 @@
 """Injection tests — add data to test files, verify structure.
 
-Tests add groups, channels, and IDEN elements to claude test.PRS
+Tests add groups, channels, and IDEN elements to small test.PRS
 and verify:
 1. Modified file is larger (data was added)
 2. Group/channel/element counts increased correctly
@@ -45,7 +45,7 @@ from quickprs.record_types import (
 from quickprs.validation import validate_prs, validate_group_set, LIMITS
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -69,10 +69,10 @@ def _get_trunk_sets(prs):
     return parse_trunk_channel_section(ch_sec.raw, ch_data, len(ch_sec.raw), first_count)
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_add_talkgroups():
-    """Add talkgroups to an existing group set in claude test.PRS."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    """Add talkgroups to an existing group set in small test.PRS."""
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     original_size = len(prs.to_bytes())
 
     # Original: 1 group set "GROUP SE" with 1 group
@@ -111,10 +111,10 @@ def test_add_talkgroups():
     print(f"  PASS: Added 3 talkgroups (1 -> 4), size {original_size} -> {new_size}")
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_add_group_set():
-    """Add an entirely new group set to claude test.PRS."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    """Add an entirely new group set to small test.PRS."""
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     original_size = len(prs.to_bytes())
 
     sets_before = _get_group_sets(prs)
@@ -144,10 +144,10 @@ def test_add_group_set():
           f"size {original_size} -> {new_size}")
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_add_trunk_channels():
-    """Add trunk channels to existing set in claude test.PRS."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    """Add trunk channels to existing set in small test.PRS."""
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     original_size = len(prs.to_bytes())
 
     sets_before = _get_trunk_sets(prs)
@@ -173,10 +173,10 @@ def test_add_trunk_channels():
           f"size {original_size} -> {new_size}")
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_add_trunk_set():
-    """Add a new trunk set to claude test.PRS."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    """Add a new trunk set to small test.PRS."""
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     original_size = len(prs.to_bytes())
 
     sets_before = _get_trunk_sets(prs)
@@ -196,10 +196,10 @@ def test_add_trunk_set():
           f"size {original_size} -> {new_size}")
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_injection_double_roundtrip():
     """Parse -> inject -> write -> parse again -> verify consistency."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
 
     # Inject some data
     new_groups = [make_p25_group(999, "ROUNDTR", "ROUNDTRIP TEST")]
@@ -271,10 +271,10 @@ def test_validation_name_lengths():
     print(f"  PASS: Name length limits enforced ({len(errors)} errors)")
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_system_name_extraction():
     """Extract system names from header and config data sections."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
 
     # Extract short name from CP25TrkSystem header
     header = prs.get_section_by_class("CP25TrkSystem")
@@ -323,10 +323,10 @@ def test_system_name_extraction_pawsovermaws():
     print("  PASS: System name extraction (PAWSOVERMAWS)")
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_system_config_detection():
     """Test is_system_config_data() on various section types."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
 
     # Section [2] is system config data
     assert is_system_config_data(prs.sections[2].raw), "Section [2] should be config"
@@ -387,10 +387,10 @@ def test_p25_trunked_system_config_build():
     print("  PASS: P25TrkSystem config build")
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_add_p25_trunked_system():
-    """Add a complete P25 trunked system to claude test.PRS."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    """Add a complete P25 trunked system to small test.PRS."""
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     original_size = len(prs.to_bytes())
 
     # Count original sections
@@ -583,10 +583,10 @@ def test_p25_conv_system_config_build():
     print("  PASS: P25ConvSystem config build")
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_add_conv_system():
-    """Add a conventional system with channels to claude test.PRS."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    """Add a conventional system with channels to small test.PRS."""
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     original_size = len(prs.to_bytes())
 
     config = ConvSystemConfig(
@@ -647,10 +647,10 @@ def test_add_conv_system():
             tmp.unlink()
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_add_p25_conv_system():
-    """Add a P25 conventional system to claude test.PRS."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    """Add a P25 conventional system to small test.PRS."""
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     original_size = len(prs.to_bytes())
 
     config = P25ConvSystemConfig(
@@ -731,7 +731,7 @@ def test_add_conv_set_to_existing():
             tmp.unlink()
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_conv_from_parsed_channels():
     """Full flow: parse conv channels -> make_conv_set -> inject into PRS."""
     from quickprs.radioreference import (
@@ -764,7 +764,7 @@ def test_conv_from_parsed_channels():
     assert ch0.tx_tone == "136.5"
 
     # Inject into PRS
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     conv_before = _get_conv_sets(prs)
     original_conv_count = len(conv_before)
 
@@ -834,10 +834,10 @@ def test_remove_system_config():
             tmp.unlink()
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_remove_system_by_class():
     """Remove all sections for a system type."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     original_count = len(prs.sections)
 
     from quickprs import archive
@@ -1040,9 +1040,9 @@ def test_parse_preferred_paws():
     assert f2_values == [25, 26, 27, 28, 31, 32, 33, 34]
 
 
-def test_parse_preferred_claude():
-    """Parse preferred entries from claude test — 1 entry, no chain."""
-    fpath = TESTDATA / "claude test.PRS"
+def test_parse_preferred_small():
+    """Parse preferred entries from small test: 1 entry, no chain."""
+    fpath = TESTDATA / "small test.PRS"
     if not fpath.exists():
         pytest.skip("test file not found")
     prs = parse_prs(fpath)
@@ -1055,8 +1055,8 @@ def test_parse_preferred_claude():
 
 
 def test_add_preferred_entries():
-    """Add preferred entries to claude test and verify."""
-    fpath = TESTDATA / "claude test.PRS"
+    """Add preferred entries to small test and verify."""
+    fpath = TESTDATA / "small test.PRS"
     if not fpath.exists():
         pytest.skip("test file not found")
     from quickprs.record_types import PreferredSystemEntry
@@ -1105,7 +1105,7 @@ def test_add_preferred_entries():
 def test_preferred_roundtrip():
     """Parse → build → compare for both test files."""
     from quickprs.record_types import parse_preferred_section, build_preferred_section
-    for fpath in [TESTDATA / "claude test.PRS", TESTDATA / "PAWSOVERMAWS.PRS"]:
+    for fpath in [TESTDATA / "small test.PRS", TESTDATA / "PAWSOVERMAWS.PRS"]:
         if not fpath.exists():
             continue
         prs = parse_prs(fpath)
@@ -1119,10 +1119,10 @@ def test_preferred_roundtrip():
 
 # ─── ValueError error path tests ─────────────────────────────────────
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_add_trunk_set_no_existing_raises():
     """add_trunk_set on a file without trunk sections should raise."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     # Remove trunk sections to simulate a file without them
     prs.sections = [s for s in prs.sections
                     if s.class_name not in ("CTrunkChannel", "CTrunkSet")]
@@ -1140,10 +1140,10 @@ def test_add_trunk_channels_missing_set_raises():
         add_trunk_channels(prs, "NONEXISTENT_SET", [ch])
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_add_group_set_no_existing_raises():
     """add_group_set on a file without group sections should raise."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     prs.sections = [s for s in prs.sections
                     if s.class_name not in ("CP25Group", "CP25GroupSet")]
     gs = make_group_set("TEST", [(100, "TEST", "TEST TG")])
@@ -1160,10 +1160,10 @@ def test_add_talkgroups_missing_set_raises():
         add_talkgroups(prs, "NONEXISTENT_SET", [tg])
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_add_iden_set_no_existing_raises():
     """add_iden_set on a file without IDEN sections should raise."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     prs.sections = [s for s in prs.sections
                     if s.class_name not in ("CDefaultIdenElem", "CIdenDataSet")]
     iset = make_iden_set("TEST", [])
@@ -1171,10 +1171,10 @@ def test_add_iden_set_no_existing_raises():
         add_iden_set(prs, iset)
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_add_conv_set_no_existing_raises():
     """add_conv_set on a file without conv sections should raise."""
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     prs.sections = [s for s in prs.sections
                     if s.class_name not in ("CConvChannel", "CConvSet")]
     cs = make_conv_set("TEST", [{"short_name": "CH1", "tx_freq": 462.5625, "rx_freq": 462.5625, "long_name": "CHAN 1"}])
@@ -1184,11 +1184,11 @@ def test_add_conv_set_no_existing_raises():
 
 # ─── Create-from-scratch tests (via add_p25_trunked_system) ─────────
 
-def _claude_without(list_name):
-    """claude test.PRS with one set list emptied the way RPM would store it
+def _small_without(list_name):
+    """small test.PRS with one set list emptied the way RPM would store it
     (a count of 0), not by deleting the sections holding it."""
     from quickprs import archive
-    prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    prs = cached_parse_prs(TESTDATA / "small test.PRS")
     doc = archive.document_from_prs(prs)
     doc.list(list_name).items = []
     archive.write_document(prs, doc)
@@ -1201,12 +1201,12 @@ def _new_p25_config(**kw):
                               wan_name="NEW", **kw)
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_create_trunk_from_scratch():
     """Injecting a system with a trunk set into a personality without trunk
     sets creates the first one (class header, count and tags right)."""
     from quickprs import archive
-    prs = _claude_without("trunk sets")
+    prs = _small_without("trunk sets")
     assert prs.get_section_by_class("CTrunkChannel") is None
 
     ts = make_trunk_set("NEW", [(851.0125, 851.0125), (851.5125, 851.5125)])
@@ -1219,12 +1219,12 @@ def test_create_trunk_from_scratch():
     assert len(doc.list("trunk sets").items) == 1
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_create_group_from_scratch():
     """Injecting a system with a group set into a personality without group
     sets creates the first one."""
     from quickprs import archive
-    prs = _claude_without("group sets")
+    prs = _small_without("group sets")
     assert prs.get_section_by_class("CP25Group") is None
 
     gs = make_group_set("NEW", [(100, "TEST", "TEST TG"),
@@ -1236,12 +1236,12 @@ def test_create_group_from_scratch():
     assert archive.check(prs) == []
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_create_iden_from_scratch():
     """Injecting a system with an IDEN set into a personality without IDEN
     sets creates the first one and keeps the fields after the list."""
     from quickprs import archive
-    prs = _claude_without("IDEN sets")
+    prs = _small_without("IDEN sets")
     tail = archive.document_from_prs(prs).root.parts[-1]
     assert prs.get_section_by_class("CDefaultIdenElem") is None
 
@@ -1465,7 +1465,7 @@ def main():
         ("Batch modify selected TGs", test_batch_modify_selected_tgs),
         ("Batch delete selected TGs", test_batch_delete_selected_tgs),
         ("Parse preferred entries PAWSOVERMAWS", test_parse_preferred_paws),
-        ("Parse preferred entries claude test", test_parse_preferred_claude),
+        ("Parse preferred entries small test", test_parse_preferred_small),
         ("Add preferred entries", test_add_preferred_entries),
         ("Preferred section roundtrip", test_preferred_roundtrip),
         ("WAN auto-update blank PRS", test_wan_auto_update_blank_prs),

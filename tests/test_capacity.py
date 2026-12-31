@@ -17,7 +17,7 @@ from quickprs.record_types import (
 
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE_PRS = TESTDATA / "claude test.PRS"
+SMALL_PRS = TESTDATA / "small test.PRS"
 PAWS_PRS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 

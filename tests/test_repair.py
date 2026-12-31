@@ -15,7 +15,7 @@ from quickprs.record_types import (
 
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE_PRS = TESTDATA / "claude test.PRS"
+SMALL_PRS = TESTDATA / "small test.PRS"
 PAWS_PRS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -39,11 +39,11 @@ def test_repair_paws_no_changes():
     assert prs.to_bytes() == original_bytes
 
 
-def test_repair_claude_test_no_changes():
-    """claude test is valid and should not be modified."""
-    if not CLAUDE_PRS.exists():
+def test_repair_small_test_no_changes():
+    """small test is valid and should not be modified."""
+    if not SMALL_PRS.exists():
         pytest.skip("test file not found")
-    prs = cached_parse_prs(CLAUDE_PRS)
+    prs = cached_parse_prs(SMALL_PRS)
     original_bytes = prs.to_bytes()
     _, repairs = repair_prs(prs)
     assert len(repairs) == 0
@@ -110,11 +110,11 @@ def test_repair_multiple_duplicates():
 
 def test_repair_orphan_data_section():
     """Orphan system config data section gets removed."""
-    if not CLAUDE_PRS.exists():
+    if not SMALL_PRS.exists():
         pytest.skip("test file not found")
     from quickprs.record_types import P25TrkSystemConfig
     from quickprs.injector import add_p25_trunked_system, make_group_set, make_trunk_set
-    prs = cached_parse_prs(CLAUDE_PRS)
+    prs = cached_parse_prs(SMALL_PRS)
 
     # Create orphan data: insert a system config data section with
     # no preceding system header
@@ -244,11 +244,11 @@ def test_salvage_valid_file():
     assert len(result['errors']) == 0
 
 
-def test_salvage_claude_test():
-    """Salvage mode on claude test extracts data."""
-    if not CLAUDE_PRS.exists():
+def test_salvage_small_test():
+    """Salvage mode on small test extracts data."""
+    if not SMALL_PRS.exists():
         pytest.skip("test file not found")
-    result = extract_salvageable_data(CLAUDE_PRS)
+    result = extract_salvageable_data(SMALL_PRS)
     assert result['personality'] is not None
     assert len(result['sections']) > 0
 

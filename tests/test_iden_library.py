@@ -506,9 +506,9 @@ def test_find_matching_iden_in_pawsovermaws():
 
 def test_find_matching_iden_no_match():
     """Small test PRS with no IDEN set should return None."""
-    prs_path = Path(__file__).parent / "testdata" / "claude test.PRS"
+    prs_path = Path(__file__).parent / "testdata" / "small test.PRS"
     if not prs_path.exists():
-        print("  SKIP: claude test.PRS not found")
+        print("  SKIP: small test.PRS not found")
         return
 
     from quickprs.prs_parser import parse_prs

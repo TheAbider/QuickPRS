@@ -15,7 +15,7 @@ from quickprs.cli import (
 from conftest import cached_parse_prs
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -44,18 +44,18 @@ class TestRunCliDispatch:
         out = capsys.readouterr().out
         assert "PAWSOVERMAWS.PRS" in out
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
     def test_validate_subcommand(self, capsys):
         """validate subcommand should succeed."""
-        result = run_cli(["validate", str(CLAUDE)])
+        result = run_cli(["validate", str(SMALL)])
         assert result == 0
         out = capsys.readouterr().out
         assert "Validating" in out
 
-    @pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
     def test_compare_subcommand(self, capsys):
         """compare subcommand should work with two files."""
-        result = run_cli(["compare", str(PAWS), str(CLAUDE)])
+        result = run_cli(["compare", str(PAWS), str(SMALL)])
         assert result == 1  # files differ
         out = capsys.readouterr().out
         assert "Summary" in out
@@ -79,17 +79,17 @@ class TestRunCliDispatch:
         result = run_cli(["validate", "nonexistent.PRS"])
         assert result == 1
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
     def test_compare_missing_file(self, capsys):
         """compare with missing file should return 1."""
-        result = run_cli(["compare", "nonexistent.PRS", str(CLAUDE)])
+        result = run_cli(["compare", "nonexistent.PRS", str(SMALL)])
         assert result == 1
 
 
 # ─── cmd_info ────────────────────────────────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestCmdInfo:
     """Test the info command output."""
 
@@ -107,9 +107,9 @@ class TestCmdInfo:
         assert "Conv Sets (3)" in out
         assert "IDEN Sets (3)" in out
 
-    def test_info_claude(self, capsys):
-        """Info on claude test should show its content."""
-        result = cmd_info(str(CLAUDE))
+    def test_info_small(self, capsys):
+        """Info on small test should show its content."""
+        result = cmd_info(str(SMALL))
         assert result == 0
         out = capsys.readouterr().out
         assert "9,652 bytes" in out
@@ -188,7 +188,7 @@ class TestCmdInfo:
 
     def test_info_no_xml_no_crash(self, capsys):
         """Files without platformConfig should not crash."""
-        cmd_info(str(CLAUDE))
+        cmd_info(str(SMALL))
         out = capsys.readouterr().out
         assert "Radio Options:" not in out
         assert "Programmable Buttons:" not in out
@@ -197,13 +197,13 @@ class TestCmdInfo:
 # ─── cmd_validate ────────────────────────────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestCmdValidate:
     """Test the validate command."""
 
-    def test_validate_claude(self, capsys):
-        """Claude test file should pass validation (0 errors)."""
-        result = cmd_validate(str(CLAUDE))
+    def test_validate_small(self, capsys):
+        """Small test file should pass validation (0 errors)."""
+        result = cmd_validate(str(SMALL))
         assert result == 0
         out = capsys.readouterr().out
         assert "0 errors" in out
@@ -218,14 +218,14 @@ class TestCmdValidate:
 
     def test_validate_shows_size(self, capsys):
         """Validate should show file size and section count."""
-        cmd_validate(str(CLAUDE))
+        cmd_validate(str(SMALL))
         out = capsys.readouterr().out
         assert "9,652 bytes" in out
         assert "Sections: 26" in out
 
     def test_validate_shows_summary(self, capsys):
         """Validate output should include summary line."""
-        cmd_validate(str(CLAUDE))
+        cmd_validate(str(SMALL))
         out = capsys.readouterr().out
         assert "errors" in out
         assert "warnings" in out
@@ -235,7 +235,7 @@ class TestCmdValidate:
 # ─── cmd_export_csv ──────────────────────────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestCmdExportCsv:
     """Test the CSV export command."""
 
@@ -252,10 +252,10 @@ class TestCmdExportCsv:
             assert "OPTIONS.csv" in files
             assert "SYSTEMS.csv" in files
 
-    def test_export_claude(self, capsys):
-        """Exporting claude test should create CSV files."""
+    def test_export_small(self, capsys):
+        """Exporting small test should create CSV files."""
         with tempfile.TemporaryDirectory() as tmpdir:
-            result = cmd_export_csv(str(CLAUDE), tmpdir)
+            result = cmd_export_csv(str(SMALL), tmpdir)
             assert result == 0
 
     def test_export_creates_dir(self, capsys):
@@ -379,7 +379,7 @@ class TestCmdExportCsv:
     def test_export_no_options_csv_for_simple_file(self):
         """Files without platformConfig should not create OPTIONS.csv."""
         with tempfile.TemporaryDirectory() as tmpdir:
-            cmd_export_csv(str(CLAUDE), tmpdir)
+            cmd_export_csv(str(SMALL), tmpdir)
             files = os.listdir(tmpdir)
             assert "OPTIONS.csv" not in files
 
@@ -387,7 +387,7 @@ class TestCmdExportCsv:
 # ─── cmd_compare ─────────────────────────────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestCmdCompare:
     """Test the compare command."""
 
@@ -400,7 +400,7 @@ class TestCmdCompare:
 
     def test_compare_different(self, capsys):
         """Comparing different files should return 1."""
-        result = cmd_compare(str(PAWS), str(CLAUDE))
+        result = cmd_compare(str(PAWS), str(SMALL))
         assert result == 1
         out = capsys.readouterr().out
         assert "added" in out
@@ -408,27 +408,27 @@ class TestCmdCompare:
 
     def test_compare_shows_file_paths(self, capsys):
         """Compare output should show both file paths."""
-        cmd_compare(str(PAWS), str(CLAUDE))
+        cmd_compare(str(PAWS), str(SMALL))
         out = capsys.readouterr().out
         assert "PAWSOVERMAWS" in out
-        assert "claude test" in out
+        assert "small test" in out
 
     def test_compare_shows_systems(self, capsys):
         """Compare should show system-level differences."""
-        cmd_compare(str(PAWS), str(CLAUDE))
+        cmd_compare(str(PAWS), str(SMALL))
         out = capsys.readouterr().out
         assert "P25 Trunked" in out
 
     def test_compare_shows_sets(self, capsys):
         """Compare should show set-level differences."""
-        cmd_compare(str(PAWS), str(CLAUDE))
+        cmd_compare(str(PAWS), str(SMALL))
         out = capsys.readouterr().out
         assert "Group Set" in out
         assert "Trunk Set" in out
 
     def test_compare_shows_size_diff(self, capsys):
         """Compare should show file size difference."""
-        cmd_compare(str(PAWS), str(CLAUDE))
+        cmd_compare(str(PAWS), str(SMALL))
         out = capsys.readouterr().out
         assert "Size" in out
         assert "46,822" in out
@@ -436,7 +436,7 @@ class TestCmdCompare:
 
     def test_compare_shows_summary(self, capsys):
         """Compare should end with a summary line."""
-        cmd_compare(str(PAWS), str(CLAUDE))
+        cmd_compare(str(PAWS), str(SMALL))
         out = capsys.readouterr().out
         assert "Summary:" in out
 
@@ -487,11 +487,11 @@ class TestSetParsingHelpers:
         names = {s.name for s in sets}
         assert "BEE00" in names
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
-    def test_parse_group_sets_claude(self):
-        """Should parse group sets from claude test."""
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
+    def test_parse_group_sets_small(self):
+        """Should parse group sets from small test."""
         from quickprs.cli import _parse_group_sets
-        prs = cached_parse_prs(str(CLAUDE))
+        prs = cached_parse_prs(str(SMALL))
         sets = _parse_group_sets(prs)
         assert len(sets) == 1
 
@@ -507,7 +507,7 @@ class TestSetParsingHelpers:
 # ─── cmd_dump ─────────────────────────────────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestCmdDump:
     """Test the dump command."""
 
@@ -549,9 +549,9 @@ class TestCmdDump:
         result = cmd_dump(str(PAWS), section_idx=999)
         assert result == 1
 
-    def test_dump_claude(self, capsys):
-        """Dump should work on claude test file."""
-        result = cmd_dump(str(CLAUDE))
+    def test_dump_small(self, capsys):
+        """Dump should work on small test file."""
+        result = cmd_dump(str(SMALL))
         assert result == 0
         out = capsys.readouterr().out
         assert "26" in out  # section count
@@ -575,36 +575,36 @@ class TestCmdDump:
 # ─── Edge cases ──────────────────────────────────────────────────────
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 class TestCliEdgeCases:
     """Test CLI edge cases."""
 
     def test_info_returns_zero(self):
         """Info should always return 0 on valid files."""
-        result = cmd_info(str(CLAUDE))
+        result = cmd_info(str(SMALL))
         assert result == 0
 
     def test_validate_returns_zero_or_one(self):
         """Validate should return 0 (pass) or 1 (errors found)."""
-        result = cmd_validate(str(CLAUDE))
+        result = cmd_validate(str(SMALL))
         assert result in (0, 1)
 
     def test_compare_self_returns_zero(self):
         """Comparing a file to itself should return 0."""
-        result = cmd_compare(str(CLAUDE), str(CLAUDE))
+        result = cmd_compare(str(SMALL), str(SMALL))
         assert result == 0
 
     def test_export_csv_returns_zero(self):
         """Export CSV should return 0 on valid files."""
         with tempfile.TemporaryDirectory() as tmpdir:
-            result = cmd_export_csv(str(CLAUDE), tmpdir)
+            result = cmd_export_csv(str(SMALL), tmpdir)
             assert result == 0
 
 
 # ─── ECC and IDEN type display ─────────────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestInfoECC:
     """Tests for Enhanced Control Channel display in cmd_info."""
 
@@ -633,13 +633,13 @@ class TestInfoECC:
         assert "WACN:" in out
 
     def test_info_no_ecc_for_simple_file(self, capsys):
-        """claude test.PRS has no ECC — should not show the section."""
-        cmd_info(str(CLAUDE))
+        """small test.PRS has no ECC and should not show the section."""
+        cmd_info(str(SMALL))
         out = capsys.readouterr().out
         assert "Enhanced Control Channels:" not in out
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestInfoIdenTypes:
     """Tests for IDEN FDMA/TDMA type display in cmd_info."""
 
@@ -650,8 +650,8 @@ class TestInfoIdenTypes:
         assert "mixed FDMA+TDMA" in out
 
     def test_iden_fdma_only(self, capsys):
-        """claude test.PRS has only FDMA entries."""
-        cmd_info(str(CLAUDE))
+        """small test.PRS has only FDMA entries."""
+        cmd_info(str(SMALL))
         out = capsys.readouterr().out
         assert "FDMA" in out
         # Should NOT show mixed or TDMA
@@ -701,7 +701,7 @@ class TestIdenTemplates:
 # ─── diff-options subcommand ───────────────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestDiffOptions:
     """Tests for the diff-options CLI subcommand."""
 
@@ -716,26 +716,26 @@ class TestDiffOptions:
         assert "No option differences" in out or "0 changed" in out
 
     def test_different_files(self, capsys):
-        """Comparing PAWS to claude should show differences."""
-        cmd_diff_options(str(PAWS), str(CLAUDE))
+        """Comparing PAWS to small should show differences."""
+        cmd_diff_options(str(PAWS), str(SMALL))
         out = capsys.readouterr().out
         # Should have some output (at least the filenames)
         assert len(out) > 0
 
     def test_raw_flag(self, capsys):
         """Raw mode should show byte-level diffs."""
-        cmd_diff_options(str(PAWS), str(CLAUDE), raw=True)
+        cmd_diff_options(str(PAWS), str(SMALL), raw=True)
         out = capsys.readouterr().out
         assert "Raw Byte Diffs" in out or len(out) > 0
 
     def test_via_run_cli(self, capsys):
         """diff-options should work via run_cli."""
-        result = run_cli(["diff-options", str(PAWS), str(CLAUDE)])
+        result = run_cli(["diff-options", str(PAWS), str(SMALL)])
         assert result == 0
 
     def test_raw_via_run_cli(self, capsys):
         """diff-options --raw should work via run_cli."""
-        result = run_cli(["diff-options", "--raw", str(PAWS), str(CLAUDE)])
+        result = run_cli(["diff-options", "--raw", str(PAWS), str(SMALL)])
         assert result == 0
         out = capsys.readouterr().out
         assert "Raw Byte Diffs" in out

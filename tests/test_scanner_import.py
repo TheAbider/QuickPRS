@@ -17,7 +17,7 @@ TESTDATA = Path(__file__).parent / "testdata"
 UNIDEN_CSV = TESTDATA / "test_uniden.csv"
 CHIRP_CSV = TESTDATA / "test_chirp.csv"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 
 
 # ─── Format auto-detection ────────────────────────────────────────────

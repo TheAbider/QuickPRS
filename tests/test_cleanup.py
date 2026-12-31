@@ -17,13 +17,13 @@ from conftest import cached_parse_prs
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 
 
 # ─── find_duplicates ──────────────────────────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestFindDuplicates:
     """Test duplicate detection across set types."""
 
@@ -62,9 +62,9 @@ class TestFindDuplicates:
         result = find_duplicates(prs)
         assert result is not None
 
-    def test_no_crash_on_claude(self):
+    def test_no_crash_on_small(self):
         """Ensure duplicate detection works on multi-system files."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         result = find_duplicates(prs)
         assert result is not None
 
@@ -103,7 +103,7 @@ class TestFindDuplicates:
 
     def test_cross_set_tg_tuple_shape(self):
         """Each cross_set entry should be (group_id, [set_names])."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         result = find_duplicates(prs)
         for entry in result['cross_set_tgs']:
             assert len(entry) == 2
@@ -113,7 +113,7 @@ class TestFindDuplicates:
 
     def test_cross_set_tgs_contain_set_names(self):
         """Cross-set TG entries should have string set names."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         result = find_duplicates(prs)
         for gid, set_names in result['cross_set_tgs']:
             for name in set_names:
@@ -171,7 +171,7 @@ class TestRemoveDuplicates:
 # ─── find_unused_sets ─────────────────────────────────────────────────
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestFindUnusedSets:
     """Test unused set detection."""
 
@@ -198,7 +198,7 @@ class TestFindUnusedSets:
                 assert isinstance(name, str)
 
     def test_no_crash_on_real_files(self):
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         result = find_unused_sets(prs)
         assert result is not None
 
@@ -336,10 +336,10 @@ class TestCleanupEdgeCases:
         for key in ('trunk_sets', 'group_sets', 'conv_sets', 'iden_sets'):
             assert result[key] == []
 
-    @pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
     def test_cleanup_report_both_files(self):
         """Full report should work on both test files."""
-        for fp in (PAWS, CLAUDE):
+        for fp in (PAWS, SMALL):
             prs = parse_prs(fp)
             lines = cleanup_report(prs)
             assert len(lines) > 0

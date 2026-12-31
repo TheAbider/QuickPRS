@@ -26,7 +26,7 @@ from quickprs.freq_tools import (
 )
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -55,14 +55,14 @@ def _get_conv_sets(prs):
 # ─── Batch Rename: Group Sets ────────────────────────────────────
 
 
-@pytest.mark.skipif(not CLAUDE.exists(),
+@pytest.mark.skipif(not SMALL.exists(),
                     reason="Test PRS data not available")
 class TestBatchRenameGroups:
     """Test batch rename on P25 group sets."""
 
     def test_basic_substitution(self):
         """Simple string replacement in group names."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         # Add groups to have something to rename
         new_groups = [
@@ -85,7 +85,7 @@ class TestBatchRenameGroups:
 
     def test_regex_prefix_removal(self):
         """Remove prefix using regex anchor."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         new_groups = [
             make_p25_group(100, "PD DISP", "PD DISPATCH"),
@@ -106,7 +106,7 @@ class TestBatchRenameGroups:
 
     def test_regex_backreference(self):
         """Regex backreference substitution."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         new_groups = [
             make_p25_group(100, "ALPHA", "ALPHA"),
@@ -127,7 +127,7 @@ class TestBatchRenameGroups:
 
     def test_no_match_returns_zero(self):
         """Pattern that matches nothing returns 0."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         count = batch_rename(prs, "GROUP SE", "ZZZZZ", "XXXXX",
                               set_type="group")
@@ -135,7 +135,7 @@ class TestBatchRenameGroups:
 
     def test_long_name_field(self):
         """Rename long_name field instead of short_name."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         new_groups = [
             make_p25_group(100, "PD DISP", "PD DISPATCH"),
@@ -153,14 +153,14 @@ class TestBatchRenameGroups:
 
     def test_invalid_set_raises(self):
         """Non-existent set name raises ValueError."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         with pytest.raises(ValueError, match="not found"):
             batch_rename(prs, "NOPE", "a", "b", set_type="group")
 
     def test_invalid_field_raises(self):
         """Invalid field name raises ValueError."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         with pytest.raises(ValueError, match="Invalid field"):
             batch_rename(prs, "GROUP SE", "a", "b", set_type="group",
@@ -168,14 +168,14 @@ class TestBatchRenameGroups:
 
     def test_invalid_set_type_raises(self):
         """Invalid set_type raises ValueError."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         with pytest.raises(ValueError, match="Invalid set_type"):
             batch_rename(prs, "GROUP SE", "a", "b", set_type="trunk")
 
     def test_truncates_short_name_to_8(self):
         """Renamed short names are truncated to 8 characters."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         new_groups = [make_p25_group(100, "AB", "AB")]
         add_talkgroups(prs, "GROUP SE", new_groups)
@@ -190,7 +190,7 @@ class TestBatchRenameGroups:
 
     def test_truncates_long_name_to_16(self):
         """Renamed long names are truncated to 16 characters."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         new_groups = [make_p25_group(100, "X", "SHORT")]
         add_talkgroups(prs, "GROUP SE", new_groups)
@@ -260,14 +260,14 @@ class TestBatchRenameConv:
 # ─── Channel Sorter ──────────────────────────────────────────────
 
 
-@pytest.mark.skipif(not CLAUDE.exists(),
+@pytest.mark.skipif(not SMALL.exists(),
                     reason="Test PRS data not available")
 class TestSortGroups:
     """Test sorting talkgroups within a group set."""
 
     def test_sort_by_id_ascending(self):
         """Sort groups by talkgroup ID ascending."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         # Add groups in unsorted order
         new_groups = [
@@ -287,7 +287,7 @@ class TestSortGroups:
 
     def test_sort_by_id_descending(self):
         """Sort groups by talkgroup ID descending."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         new_groups = [
             make_p25_group(100, "ALPHA", "ALPHA"),
@@ -306,7 +306,7 @@ class TestSortGroups:
 
     def test_sort_by_name(self):
         """Sort groups by short name alphabetically."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
 
         new_groups = [
             make_p25_group(100, "CHARLIE", "CHARLIE"),
@@ -325,20 +325,20 @@ class TestSortGroups:
 
     def test_sort_nonexistent_set_returns_false(self):
         """Sorting a non-existent set returns False."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         result = sort_channels(prs, "NOPE", set_type="group", key="id")
         assert result is False
 
     def test_sort_invalid_key_raises(self):
         """Invalid sort key for group set raises ValueError."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         with pytest.raises(ValueError, match="Invalid sort key"):
             sort_channels(prs, "GROUP SE", set_type="group",
                            key="frequency")
 
     def test_sort_invalid_set_type_raises(self):
         """Invalid set_type raises ValueError."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         with pytest.raises(ValueError, match="Invalid set_type"):
             sort_channels(prs, "GROUP SE", set_type="trunk", key="name")
 
@@ -737,7 +737,7 @@ class TestCLIFreqToolsNew:
             run_cli(["freq-tools", "identify"])
 
 
-@pytest.mark.skipif(not CLAUDE.exists(),
+@pytest.mark.skipif(not SMALL.exists(),
                     reason="Test PRS data not available")
 class TestCLIRename:
     """Test rename CLI subcommand."""
@@ -752,7 +752,7 @@ class TestCLIRename:
         try:
             # Copy test file
             test_file = tmp / "test.PRS"
-            shutil.copy2(CLAUDE, test_file)
+            shutil.copy2(SMALL, test_file)
 
             result = run_cli([
                 "rename", str(test_file),
@@ -765,7 +765,7 @@ class TestCLIRename:
             shutil.rmtree(tmp)
 
 
-@pytest.mark.skipif(not CLAUDE.exists(),
+@pytest.mark.skipif(not SMALL.exists(),
                     reason="Test PRS data not available")
 class TestCLISort:
     """Test sort CLI subcommand."""
@@ -779,7 +779,7 @@ class TestCLISort:
         tmp = Path(tempfile.mkdtemp())
         try:
             test_file = tmp / "test.PRS"
-            shutil.copy2(CLAUDE, test_file)
+            shutil.copy2(SMALL, test_file)
 
             result = run_cli([
                 "sort", str(test_file),

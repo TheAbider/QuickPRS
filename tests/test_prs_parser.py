@@ -11,7 +11,7 @@ from quickprs.prs_writer import write_prs
 
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -87,12 +87,12 @@ class TestPRSFile:
 
 class TestParsePrs:
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test file not found")
-    def test_parse_claude(self):
-        prs = cached_parse_prs(CLAUDE)
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test file not found")
+    def test_parse_small(self):
+        prs = cached_parse_prs(SMALL)
         assert prs.file_size == 9652
         assert len(prs.sections) == 26
-        assert prs.filepath.endswith("claude test.PRS")
+        assert prs.filepath.endswith("small test.PRS")
 
     @pytest.mark.skipif(not PAWS.exists(), reason="Test file not found")
     def test_parse_paws(self):
@@ -100,11 +100,11 @@ class TestParsePrs:
         assert prs.file_size == 46822
         assert len(prs.sections) == 63
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test file not found")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test file not found")
     def test_byte_identical_roundtrip(self):
         """Parsing and reassembling should produce identical bytes."""
-        original = CLAUDE.read_bytes()
-        prs = cached_parse_prs(CLAUDE)
+        original = SMALL.read_bytes()
+        prs = cached_parse_prs(SMALL)
         reassembled = prs.to_bytes()
         assert original == reassembled
 
@@ -114,23 +114,23 @@ class TestParsePrs:
         prs = cached_parse_prs(PAWS)
         assert prs.to_bytes() == original
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test file not found")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test file not found")
     def test_sections_are_contiguous(self):
         """Sections should cover the entire file with no gaps."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         total = sum(len(s.raw) for s in prs.sections)
         assert total == prs.file_size
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test file not found")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test file not found")
     def test_all_sections_start_with_ffff(self):
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         for sec in prs.sections:
             assert sec.raw[:2] == b"\xff\xff", (
                 f"Section at {sec.offset} does not start with ffff")
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test file not found")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test file not found")
     def test_named_sections_found(self):
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         names = [s.class_name for s in prs.sections if s.class_name]
         assert "CPersonality" in names
         assert "CP25TrkSystem" in names
@@ -161,10 +161,10 @@ class TestParsePrs:
 
 class TestParsePrsBytes:
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test file not found")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test file not found")
     def test_parse_bytes_matches_parse_file(self):
-        data = CLAUDE.read_bytes()
-        prs_file = cached_parse_prs(CLAUDE)
+        data = SMALL.read_bytes()
+        prs_file = cached_parse_prs(SMALL)
         prs_bytes = parse_prs_bytes(data)
         assert len(prs_bytes.sections) == len(prs_file.sections)
         assert prs_bytes.file_size == prs_file.file_size
@@ -197,29 +197,29 @@ class TestParsePrsBytes:
 
 class TestWritePrs:
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test file not found")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test file not found")
     def test_write_creates_file(self):
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         with tempfile.TemporaryDirectory() as tmpdir:
             out = Path(tmpdir) / "output.PRS"
             size = write_prs(prs, str(out), backup=False)
             assert out.exists()
             assert size == prs.file_size
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test file not found")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test file not found")
     def test_write_byte_identical(self):
         """Written file should be byte-identical to original."""
-        original = CLAUDE.read_bytes()
-        prs = cached_parse_prs(CLAUDE)
+        original = SMALL.read_bytes()
+        prs = cached_parse_prs(SMALL)
         with tempfile.TemporaryDirectory() as tmpdir:
             out = Path(tmpdir) / "output.PRS"
             write_prs(prs, str(out), backup=False)
             written = out.read_bytes()
             assert written == original
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test file not found")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test file not found")
     def test_write_creates_backup(self):
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         with tempfile.TemporaryDirectory() as tmpdir:
             out = Path(tmpdir) / "output.PRS"
             # Write once to create the file
@@ -230,19 +230,19 @@ class TestWritePrs:
             assert bak.exists()
             assert bak.read_bytes() == prs.to_bytes()
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test file not found")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test file not found")
     def test_write_no_backup_when_new(self):
         """No .bak should be created when file doesn't exist."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         with tempfile.TemporaryDirectory() as tmpdir:
             out = Path(tmpdir) / "new_file.PRS"
             write_prs(prs, str(out), backup=True)
             bak = Path(tmpdir) / "new_file.PRS.bak"
             assert not bak.exists()
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test file not found")
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test file not found")
     def test_write_returns_size(self):
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         with tempfile.TemporaryDirectory() as tmpdir:
             out = Path(tmpdir) / "output.PRS"
             size = write_prs(prs, str(out), backup=False)

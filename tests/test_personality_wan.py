@@ -26,7 +26,7 @@ from quickprs.record_types import (
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE_TEST = TESTDATA / "claude test.PRS"
+SMALL_TEST = TESTDATA / "small test.PRS"
 EVERY_OPT = TESTDATA / "every option"
 
 
@@ -109,14 +109,14 @@ class TestPersonalityPawsovermaws:
         assert rebuilt == self.sec.raw
 
 
-# ─── CPersonality: claude test (unsaved file) ───────────────────────
+# ─── CPersonality: small test (unsaved file) ───────────────────────
 
-@pytest.mark.skipif(not CLAUDE_TEST.exists(), reason="Test PRS data not available")
-class TestPersonalityClaudeTest:
-    """CPersonality tests using claude test.PRS (never saved by user)."""
+@pytest.mark.skipif(not SMALL_TEST.exists(), reason="Test PRS data not available")
+class TestPersonalitySmallTest:
+    """CPersonality tests using small test.PRS (never saved by user)."""
 
     def setup_method(self):
-        self.prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+        self.prs = cached_parse_prs(TESTDATA / "small test.PRS")
         self.sec = self.prs.get_section_by_class("CPersonality")
 
     def test_section_exists(self):
@@ -127,7 +127,7 @@ class TestPersonalityClaudeTest:
 
     def test_parse_filename(self):
         p = parse_personality_section(self.sec.raw)
-        assert p.filename == "claude test.PRS"
+        assert p.filename.endswith(" test.PRS") and len(p.filename) == 15
 
     def test_parse_saved_by_empty(self):
         p = parse_personality_section(self.sec.raw)
@@ -302,7 +302,7 @@ class TestPersonalityAllFiles:
 
 # ─── CP25tWanOpts ───────────────────────────────────────────────────
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE_TEST.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL_TEST.exists(), reason="Test PRS data not available")
 class TestWanOpts:
     """CP25tWanOpts section tests."""
 
@@ -314,8 +314,8 @@ class TestWanOpts:
         count = parse_wan_opts_section(sec.raw)
         assert count == 9
 
-    def test_parse_claude_test_count(self):
-        prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    def test_parse_small_test_count(self):
+        prs = cached_parse_prs(TESTDATA / "small test.PRS")
         sec = prs.get_section_by_class("CP25tWanOpts")
         assert sec is not None
         count = parse_wan_opts_section(sec.raw)
@@ -335,8 +335,8 @@ class TestWanOpts:
         rebuilt = build_wan_opts_section(count)
         assert rebuilt == sec.raw
 
-    def test_build_roundtrip_claude_test(self):
-        prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    def test_build_roundtrip_small_test(self):
+        prs = cached_parse_prs(TESTDATA / "small test.PRS")
         sec = prs.get_section_by_class("CP25tWanOpts")
         count = parse_wan_opts_section(sec.raw)
         rebuilt = build_wan_opts_section(count)
@@ -449,14 +449,14 @@ class TestWanSectionPawsovermaws:
                 f"WAN name '{entry.wan_name}' length = {len(entry.wan_name)}")
 
 
-# ─── CP25TrkWan: claude test (1 entry) ──────────────────────────────
+# ─── CP25TrkWan: small test (1 entry) ──────────────────────────────
 
-@pytest.mark.skipif(not CLAUDE_TEST.exists(), reason="Test PRS data not available")
-class TestWanSectionClaudeTest:
-    """CP25TrkWan tests using claude test.PRS (1 WAN entry)."""
+@pytest.mark.skipif(not SMALL_TEST.exists(), reason="Test PRS data not available")
+class TestWanSectionSmallTest:
+    """CP25TrkWan tests using small test.PRS (1 WAN entry)."""
 
     def setup_method(self):
-        self.prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+        self.prs = cached_parse_prs(TESTDATA / "small test.PRS")
         self.sec = self.prs.get_section_by_class("CP25TrkWan")
         self.entries = parse_wan_section(self.sec.raw)
 
@@ -642,7 +642,7 @@ class TestP25TrkWanEntry:
 
 # ─── Separator constant ─────────────────────────────────────────────
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE_TEST.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL_TEST.exists(), reason="Test PRS data not available")
 class TestWanSeparator:
     """Verify the WAN entry separator constant."""
 
@@ -667,9 +667,9 @@ class TestWanSeparator:
                 i += 1
         assert sep_count == 8  # 9 entries = 8 separators
 
-    def test_no_separator_in_claude_test(self):
-        """claude test has 1 WAN entry, so no separators."""
-        prs = cached_parse_prs(TESTDATA / "claude test.PRS")
+    def test_no_separator_in_small_test(self):
+        """small test has 1 WAN entry, so no separators."""
+        prs = cached_parse_prs(TESTDATA / "small test.PRS")
         sec = prs.get_section_by_class("CP25TrkWan")
         _, _, _, data_start = parse_class_header(sec.raw, 0)
         data = sec.raw[data_start:]

@@ -16,15 +16,15 @@ from quickprs.injector import (
 from quickprs.record_types import P25TrkSystemConfig
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_compare_identical():
     """Comparing a file to itself should show no added/removed/changed."""
-    prs_a = cached_parse_prs(CLAUDE)
-    prs_b = cached_parse_prs(CLAUDE)
+    prs_a = cached_parse_prs(SMALL)
+    prs_b = cached_parse_prs(SMALL)
     diffs = compare_prs(prs_a, prs_b)
     for dtype, cat, name, detail in diffs:
         assert dtype != ADDED
@@ -32,22 +32,22 @@ def test_compare_identical():
         assert dtype != CHANGED
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 def test_compare_different_files():
-    """PAWSOVERMAWS vs claude test should show differences."""
-    diffs = compare_prs_files(PAWS, CLAUDE)
+    """PAWSOVERMAWS vs small test should show differences."""
+    diffs = compare_prs_files(PAWS, SMALL)
     assert len(diffs) > 0
 
-    # PAWSOVERMAWS has more systems than claude test
+    # PAWSOVERMAWS has more systems than small test
     categories = set(d[1] for d in diffs)
     assert len(categories) > 0
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_compare_after_injection():
     """Adding a group set should show it as ADDED in comparison."""
-    prs_before = cached_parse_prs(CLAUDE)
-    prs_after = cached_parse_prs(CLAUDE)
+    prs_before = cached_parse_prs(SMALL)
+    prs_after = cached_parse_prs(SMALL)
 
     new_gset = make_group_set("TESTSET", [
         (100, "TEST 1", "TEST GROUP ONE"),
@@ -64,11 +64,11 @@ def test_compare_after_injection():
     assert has_change
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 def test_compare_after_system_add():
     """Adding a full P25 system should show system as ADDED."""
-    prs_before = cached_parse_prs(CLAUDE)
-    prs_after = cached_parse_prs(CLAUDE)
+    prs_before = cached_parse_prs(SMALL)
+    prs_after = cached_parse_prs(SMALL)
 
     config = P25TrkSystemConfig(
         system_name="NEWCOMP",
@@ -111,16 +111,16 @@ def test_format_comparison():
     assert "1 changed" in text
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 def test_compare_pawsovermaws_has_systems():
-    """PAWSOVERMAWS has systems that claude test doesn't."""
+    """PAWSOVERMAWS has systems that small test doesn't."""
     prs_paws = cached_parse_prs(PAWS)
-    prs_claude = cached_parse_prs(CLAUDE)
-    diffs = compare_prs(prs_paws, prs_claude)
+    prs_small = cached_parse_prs(SMALL)
+    diffs = compare_prs(prs_paws, prs_small)
 
-    # PAWSOVERMAWS has more group sets than claude test
+    # PAWSOVERMAWS has more group sets than small test
     removed = [d for d in diffs if d[0] == REMOVED]
-    assert len(removed) > 0  # PAWSOVERMAWS has things claude test doesn't
+    assert len(removed) > 0  # PAWSOVERMAWS has things small test doesn't
 
 
 # ─── Edge cases ──────────────────────────────────────────────────
@@ -156,12 +156,12 @@ class TestComparisonEdgeCases:
         # Should not crash, should have at least the SAME sections entry
         assert any(d[1] == "File" for d in diffs)
 
-    @pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
     def test_compare_shows_section_diff(self):
         """Files with different named sections should show section diffs."""
-        diffs = compare_prs_files(PAWS, CLAUDE)
+        diffs = compare_prs_files(PAWS, SMALL)
         section_diffs = [d for d in diffs if d[1] == "Section"]
-        # PAWS has sections claude doesn't (CAlertOpts, etc.)
+        # PAWS has sections small doesn't (CAlertOpts, etc.)
         assert len(section_diffs) > 0
 
     @pytest.mark.skipif(not PAWS.exists(), reason="Test PRS data not available")
@@ -193,30 +193,30 @@ class TestComparisonEdgeCases:
                        and d[2] == "PSERN"]
         assert len(trunk_diffs) > 0
 
-    @pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
     def test_compare_size_difference(self):
         """Files of different sizes should show size change."""
-        diffs = compare_prs_files(PAWS, CLAUDE)
+        diffs = compare_prs_files(PAWS, SMALL)
         size_diffs = [d for d in diffs if d[2] == "Size"]
         assert len(size_diffs) == 1
         assert "46,822" in size_diffs[0][3]
         assert "9,652" in size_diffs[0][3]
 
-    @pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
     def test_compare_iden_set_diff(self):
         """IDEN sets that differ should show active element counts."""
         prs_paws = cached_parse_prs(PAWS)
-        prs_claude = cached_parse_prs(CLAUDE)
-        diffs = compare_prs(prs_paws, prs_claude)
+        prs_small = cached_parse_prs(SMALL)
+        diffs = compare_prs(prs_paws, prs_small)
         iden_diffs = [d for d in diffs if d[1] == "IDEN Set"]
-        # PAWS has more IDEN sets than claude
+        # PAWS has more IDEN sets than small
         assert len(iden_diffs) > 0
 
-    @pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
     def test_compare_system_config_names(self):
         """System config comparison should find config long names."""
         prs_paws = cached_parse_prs(PAWS)
-        prs_claude = cached_parse_prs(CLAUDE)
-        diffs = compare_prs(prs_paws, prs_claude)
+        prs_small = cached_parse_prs(SMALL)
+        diffs = compare_prs(prs_paws, prs_small)
         config_diffs = [d for d in diffs if d[1] == "System Config"]
         assert len(config_diffs) > 0

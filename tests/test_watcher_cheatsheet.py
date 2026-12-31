@@ -12,7 +12,7 @@ from quickprs.watcher import validate_once
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 
 
 # ─── Cheat sheet content ────────────────────────────────────────────
@@ -198,19 +198,19 @@ class TestValidateOnce:
             validate_once("nonexistent_file.PRS")
 
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 class TestValidateOnceSmall:
     """Test validate_once on a small PRS file."""
 
     def test_validate_small_file(self):
         """Should work on a small file without errors."""
-        prs, issues = validate_once(str(CLAUDE))
+        prs, issues = validate_once(str(SMALL))
         assert prs is not None
         assert isinstance(issues, list)
 
     def test_validate_once_includes_structure(self):
         """validate_once should include both limit and structure checks."""
-        prs, issues = validate_once(str(CLAUDE))
+        prs, issues = validate_once(str(SMALL))
         # We can't predict the exact issues, but it should return
         # the combined results of validate_prs + validate_structure
         assert isinstance(issues, list)

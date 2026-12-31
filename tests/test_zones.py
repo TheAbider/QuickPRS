@@ -16,7 +16,7 @@ from quickprs.zones import (
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 
 
 # ─── Zone dataclass ────────────────────────────────────────────────
@@ -75,10 +75,10 @@ class TestPlanZones:
         # PAWS has conv and group sets, so should have zones
         assert len(zones) > 0
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
-    def test_auto_strategy_claude(self):
-        """Auto strategy produces zones from claude test."""
-        prs = cached_parse_prs(CLAUDE)
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
+    def test_auto_strategy_small(self):
+        """Auto strategy produces zones from small test."""
+        prs = cached_parse_prs(SMALL)
         zones = plan_zones(prs, strategy="auto")
         assert isinstance(zones, list)
 

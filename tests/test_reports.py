@@ -11,7 +11,7 @@ from quickprs.reports import generate_html_report
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 
 
 class TestReportGeneration:
@@ -159,11 +159,11 @@ class TestReportGeneration:
         # Blank PRS has no talkgroup section headers (h2)
         assert "0 talkgroups" not in html
 
-    @pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
-    def test_report_for_claude_test(self):
-        """Report should work for the claude test PRS."""
-        prs = cached_parse_prs(CLAUDE)
-        html = generate_html_report(prs, source_path=str(CLAUDE))
+    @pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
+    def test_report_for_small_test(self):
+        """Report should work for the small test PRS."""
+        prs = cached_parse_prs(SMALL)
+        html = generate_html_report(prs, source_path=str(SMALL))
         assert "<!DOCTYPE html>" in html
         assert "Summary" in html
 

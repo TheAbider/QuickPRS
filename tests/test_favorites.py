@@ -21,7 +21,7 @@ from quickprs.colors import (
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS_PRS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE_PRS = TESTDATA / "claude test.PRS"
+SMALL_PRS = TESTDATA / "small test.PRS"
 
 
 # ─── Favorites CRUD ───────────────────────────────────────────────────
@@ -447,12 +447,12 @@ class TestApplyPreset:
         with pytest.raises(ValueError, match="Unknown preset"):
             apply_preset("fake.PRS", 'nonexistent')
 
-    @pytest.mark.skipif(not CLAUDE_PRS.exists(), reason="Test data missing")
+    @pytest.mark.skipif(not SMALL_PRS.exists(), reason="Test data missing")
     def test_apply_preset_returns_results(self, tmp_path):
         """Apply returns results for each option."""
         import shutil
         test_prs = tmp_path / "test.PRS"
-        shutil.copy2(CLAUDE_PRS, test_prs)
+        shutil.copy2(SMALL_PRS, test_prs)
 
         results = apply_preset(str(test_prs), 'field_ops')
         preset = get_preset('field_ops')

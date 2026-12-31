@@ -23,7 +23,7 @@ from quickprs.binary_io import read_uint16_le
 from quickprs.validation import validate_prs, ERROR
 
 TESTDATA = Path(__file__).parent / "testdata"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
@@ -86,13 +86,13 @@ def _ensure_multi_tg(prs, set_name, min_count=6):
 
 # ─── reorder_talkgroup ───────────────────────────────────────────────
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 class TestReorderTalkgroup:
     """Tests for reorder_talkgroup."""
 
     def test_move_first_to_last(self):
         """Move talkgroup from position 0 to last position."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         sets = _get_group_sets(prs)
         set_name = sets[0].name
         _ensure_multi_tg(prs, set_name, 6)
@@ -109,7 +109,7 @@ class TestReorderTalkgroup:
 
     def test_move_last_to_first(self):
         """Move talkgroup from last position to 0."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         sets = _get_group_sets(prs)
         set_name = sets[0].name
         _ensure_multi_tg(prs, set_name, 6)
@@ -126,7 +126,7 @@ class TestReorderTalkgroup:
 
     def test_same_position_noop(self):
         """Move to same position is a no-op."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         sets = _get_group_sets(prs)
         set_name = sets[0].name
 
@@ -137,7 +137,7 @@ class TestReorderTalkgroup:
 
     def test_invalid_old_index(self):
         """Invalid old_index raises IndexError."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         sets = _get_group_sets(prs)
         set_name = sets[0].name
         n = len(sets[0].groups)
@@ -147,7 +147,7 @@ class TestReorderTalkgroup:
 
     def test_invalid_new_index(self):
         """Invalid new_index raises IndexError."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         sets = _get_group_sets(prs)
         set_name = sets[0].name
         n = len(sets[0].groups)
@@ -157,7 +157,7 @@ class TestReorderTalkgroup:
 
     def test_negative_index(self):
         """Negative index raises IndexError."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         sets = _get_group_sets(prs)
         set_name = sets[0].name
 
@@ -166,13 +166,13 @@ class TestReorderTalkgroup:
 
     def test_set_not_found(self):
         """Returns False for nonexistent set."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         result = reorder_talkgroup(prs, "NOPE_SET", 0, 1)
         assert result is False
 
     def test_preserves_all_groups(self):
         """All talkgroups survive the reorder."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         sets = _get_group_sets(prs)
         set_name = sets[0].name
         _ensure_multi_tg(prs, set_name, 6)
@@ -188,7 +188,7 @@ class TestReorderTalkgroup:
 
     def test_roundtrip_after_reorder(self):
         """File roundtrips cleanly after reorder."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         sets = _get_group_sets(prs)
         set_name = sets[0].name
         _ensure_multi_tg(prs, set_name, 3)
@@ -203,7 +203,7 @@ class TestReorderTalkgroup:
 
     def test_validates_after_reorder(self):
         """Reordered file should pass validation."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         sets = _get_group_sets(prs)
         set_name = sets[0].name
         _ensure_multi_tg(prs, set_name, 3)
@@ -216,13 +216,13 @@ class TestReorderTalkgroup:
 
 # ─── reorder_trunk_channel ───────────────────────────────────────────
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 class TestReorderTrunkChannel:
     """Tests for reorder_trunk_channel."""
 
     def test_move_channel_down(self):
         """Move trunk channel from position 0 to position 5."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         sets = _get_trunk_sets(prs)
         if not sets or len(sets[0].channels) < 6:
             pytest.skip("Need at least 6 trunk channels")
@@ -237,7 +237,7 @@ class TestReorderTrunkChannel:
 
     def test_move_channel_up(self):
         """Move trunk channel from position 5 to position 0."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         sets = _get_trunk_sets(prs)
         if not sets or len(sets[0].channels) < 6:
             pytest.skip("Need at least 6 trunk channels")
@@ -252,7 +252,7 @@ class TestReorderTrunkChannel:
 
     def test_same_position_noop(self):
         """Same position is a no-op."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         sets = _get_trunk_sets(prs)
         if not sets:
             pytest.skip("No trunk sets")
@@ -265,7 +265,7 @@ class TestReorderTrunkChannel:
 
     def test_invalid_index(self):
         """Out-of-range index raises IndexError."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         sets = _get_trunk_sets(prs)
         if not sets:
             pytest.skip("No trunk sets")
@@ -277,13 +277,13 @@ class TestReorderTrunkChannel:
 
     def test_set_not_found(self):
         """Returns False for nonexistent set."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         result = reorder_trunk_channel(prs, "NOPE_SET", 0, 1)
         assert result is False
 
     def test_preserves_all_channels(self):
         """All channels survive the reorder."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         sets = _get_trunk_sets(prs)
         if not sets or len(sets[0].channels) < 3:
             pytest.skip("Need at least 3 trunk channels")
@@ -298,7 +298,7 @@ class TestReorderTrunkChannel:
 
     def test_roundtrip_after_reorder(self):
         """File roundtrips cleanly after trunk channel reorder."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         sets = _get_trunk_sets(prs)
         if not sets or len(sets[0].channels) < 2:
             pytest.skip("Need at least 2 trunk channels")
@@ -324,8 +324,8 @@ class TestReorderConvChannel:
         sets = _get_conv_sets(prs)
         if sets and len(sets[0].channels) >= 2:
             return prs, sets[0].name
-        # PAWS has conv sets, CLAUDE might not — try both
-        prs = cached_parse_prs(CLAUDE)
+        # PAWS has conv sets, SMALL might not: try both
+        prs = cached_parse_prs(SMALL)
         sets = _get_conv_sets(prs)
         if sets and len(sets[0].channels) >= 2:
             return prs, sets[0].name
@@ -431,13 +431,13 @@ class TestReorderConvChannel:
 
 # ─── Cross-type edge cases ──────────────────────────────────────────
 
-@pytest.mark.skipif(not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not SMALL.exists(), reason="Test PRS data not available")
 class TestReorderEdgeCases:
     """Edge cases and mixed scenarios."""
 
     def test_no_trunk_sections_returns_false(self):
         """reorder_trunk_channel on file with no trunk sections."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         # Remove trunk sections for test
         if not prs.get_section_by_class("CTrunkChannel"):
             result = reorder_trunk_channel(prs, "TEST", 0, 1)
@@ -449,7 +449,7 @@ class TestReorderEdgeCases:
 
     def test_no_conv_sections_returns_false(self):
         """reorder_conv_channel on file with no conv sections."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         if not prs.get_section_by_class("CConvChannel"):
             result = reorder_conv_channel(prs, "TEST", 0, 1)
             assert result is False
@@ -459,7 +459,7 @@ class TestReorderEdgeCases:
 
     def test_no_group_sections_returns_false(self):
         """reorder_talkgroup on file with no group sections."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         if not prs.get_section_by_class("CP25Group"):
             result = reorder_talkgroup(prs, "TEST", 0, 1)
             assert result is False
@@ -469,7 +469,7 @@ class TestReorderEdgeCases:
 
     def test_multiple_reorders(self):
         """Multiple sequential reorders produce correct result."""
-        prs = cached_parse_prs(CLAUDE)
+        prs = cached_parse_prs(SMALL)
         sets = _get_group_sets(prs)
         set_name = sets[0].name
         _ensure_multi_tg(prs, set_name, 5)

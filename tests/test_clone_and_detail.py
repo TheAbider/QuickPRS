@@ -30,7 +30,7 @@ from quickprs.record_types import (
 
 TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
-CLAUDE = TESTDATA / "claude test.PRS"
+SMALL = TESTDATA / "small test.PRS"
 
 
 # ─── Helpers ─────────────────────────────────────────────────────────
@@ -92,7 +92,7 @@ def _parse_conv_sets(prs):
 # ═══════════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestCloneSystemFunction:
     """Test the clone_system() injector function directly."""
 
@@ -233,7 +233,7 @@ class TestCloneSystemFunction:
 
     def test_clone_preserves_target_data(self, tmp_path):
         """Cloning should not remove existing systems from target."""
-        target = deepcopy(cached_parse_prs(str(CLAUDE)))
+        target = deepcopy(cached_parse_prs(str(SMALL)))
         source = cached_parse_prs(str(PAWS))
         before_names = set(_get_config_long_names(target))
 
@@ -387,14 +387,14 @@ class TestCmdClone:
 # ═══════════════════════════════════════════════════════════════════════
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestDetailedComparison:
     """Test the detailed_comparison() function."""
 
     def test_identical_files_no_diffs(self):
         """Comparing identical files should show no differences."""
-        prs_a = cached_parse_prs(CLAUDE)
-        prs_b = cached_parse_prs(CLAUDE)
+        prs_a = cached_parse_prs(SMALL)
+        prs_b = cached_parse_prs(SMALL)
         detail = detailed_comparison(prs_a, prs_b)
 
         assert detail['systems_a_only'] == []
@@ -404,20 +404,20 @@ class TestDetailedComparison:
         assert detail['conv_diffs'] == {}
 
     def test_different_files_show_systems(self):
-        """PAWSOVERMAWS vs claude test should show system differences."""
+        """PAWSOVERMAWS vs small test should show system differences."""
         prs_paws = cached_parse_prs(PAWS)
-        prs_claude = cached_parse_prs(CLAUDE)
-        detail = detailed_comparison(prs_paws, prs_claude)
+        prs_small = cached_parse_prs(SMALL)
+        detail = detailed_comparison(prs_paws, prs_small)
 
-        # PAWS has systems claude test doesn't
+        # PAWS has systems small test doesn't
         assert len(detail['systems_a_only']) > 0 or \
                len(detail['systems_b_only']) > 0
 
     def test_systems_both_populated(self):
         """Systems in both files should be listed."""
         prs_paws = cached_parse_prs(PAWS)
-        prs_claude = cached_parse_prs(CLAUDE)
-        detail = detailed_comparison(prs_paws, prs_claude)
+        prs_small = cached_parse_prs(SMALL)
+        detail = detailed_comparison(prs_paws, prs_small)
 
         # systems_both may or may not be empty depending on file contents
         # but the key should exist
@@ -425,8 +425,8 @@ class TestDetailedComparison:
 
     def test_result_keys(self):
         """detailed_comparison result should have all expected keys."""
-        prs_a = cached_parse_prs(CLAUDE)
-        prs_b = cached_parse_prs(CLAUDE)
+        prs_a = cached_parse_prs(SMALL)
+        prs_b = cached_parse_prs(SMALL)
         detail = detailed_comparison(prs_a, prs_b)
 
         expected_keys = ['systems_a_only', 'systems_b_only',
@@ -471,8 +471,8 @@ class TestDetailedComparison:
     def test_option_diffs_between_files(self):
         """Different files should show option differences."""
         prs_paws = cached_parse_prs(PAWS)
-        prs_claude = cached_parse_prs(CLAUDE)
-        detail = detailed_comparison(prs_paws, prs_claude)
+        prs_small = cached_parse_prs(SMALL)
+        detail = detailed_comparison(prs_paws, prs_small)
 
         # option_diffs should be a list (may be empty if options are same)
         assert isinstance(detail['option_diffs'], list)
@@ -624,49 +624,49 @@ class TestFormatDetailedComparison:
         assert "1 system(s) only in B" in text
         assert "1 option change(s)" in text
 
-    @pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+    @pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
     def test_format_real_files(self):
         """Format detailed comparison between real PRS files."""
         prs_paws = cached_parse_prs(PAWS)
-        prs_claude = cached_parse_prs(CLAUDE)
-        detail = detailed_comparison(prs_paws, prs_claude)
-        lines = format_detailed_comparison(detail, str(PAWS), str(CLAUDE))
+        prs_small = cached_parse_prs(SMALL)
+        detail = detailed_comparison(prs_paws, prs_small)
+        lines = format_detailed_comparison(detail, str(PAWS), str(SMALL))
         text = "\n".join(lines)
         assert "=== Systems ===" in text
         assert len(lines) > 5
 
 
-@pytest.mark.skipif(not PAWS.exists() or not CLAUDE.exists(), reason="Test PRS data not available")
+@pytest.mark.skipif(not PAWS.exists() or not SMALL.exists(), reason="Test PRS data not available")
 class TestCmdCompareDetail:
     """Test the --detail flag for cmd_compare."""
 
     def test_compare_detail_flag(self, capsys):
         """compare --detail should show detailed output."""
-        result = cmd_compare(str(PAWS), str(CLAUDE), detail=True)
+        result = cmd_compare(str(PAWS), str(SMALL), detail=True)
         out = capsys.readouterr().out
         assert "=== Systems ===" in out
 
     def test_compare_no_detail(self, capsys):
         """compare without --detail should not show detailed output."""
-        result = cmd_compare(str(PAWS), str(CLAUDE), detail=False)
+        result = cmd_compare(str(PAWS), str(SMALL), detail=False)
         out = capsys.readouterr().out
         assert "=== Systems ===" not in out
 
     def test_compare_detail_identical(self, capsys):
         """compare --detail on identical files should show no differences."""
-        result = cmd_compare(str(CLAUDE), str(CLAUDE), detail=True)
+        result = cmd_compare(str(SMALL), str(SMALL), detail=True)
         out = capsys.readouterr().out
         assert "No differences found" in out
 
     def test_compare_detail_via_run_cli(self, capsys):
         """compare --detail should work via run_cli."""
-        result = run_cli(["compare", str(PAWS), str(CLAUDE), "--detail"])
+        result = run_cli(["compare", str(PAWS), str(SMALL), "--detail"])
         out = capsys.readouterr().out
         assert "=== Systems ===" in out
 
     def test_compare_without_detail_via_run_cli(self, capsys):
         """compare without --detail via run_cli should not show detail."""
-        result = run_cli(["compare", str(PAWS), str(CLAUDE)])
+        result = run_cli(["compare", str(PAWS), str(SMALL)])
         out = capsys.readouterr().out
         assert "=== Systems ===" not in out
 
