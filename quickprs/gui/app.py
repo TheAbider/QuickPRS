@@ -3207,20 +3207,30 @@ class QuickPRSApp:
             system_theme = darkdetect.theme()
             self.dark_mode = (system_theme == "Dark")
 
-        if HAS_SV_TTK:
-            sv_ttk.set_theme("dark" if self.dark_mode else "light")
-        else:
+        if not self._use_sv_theme():
             style = ttk.Style()
             try:
                 style.theme_use("clam")
             except tk.TclError:
                 pass
 
+    def _use_sv_theme(self):
+        """Load the light or dark theme. False if there is none or its files
+        can't be read: then the program runs with Tk's own look, and that
+        one is light."""
+        if HAS_SV_TTK:
+            try:
+                sv_ttk.set_theme("dark" if self.dark_mode else "light")
+                return True
+            except tk.TclError:
+                pass
+        self.dark_mode = False
+        return False
+
     def _toggle_theme(self):
         """Toggle between dark and light theme."""
         self.dark_mode = not self.dark_mode
-        if HAS_SV_TTK:
-            sv_ttk.set_theme("dark" if self.dark_mode else "light")
+        self._use_sv_theme()
 
         # Update text widget colors for details tab
         if hasattr(self, 'details_text'):

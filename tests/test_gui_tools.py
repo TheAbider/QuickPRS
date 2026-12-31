@@ -10,17 +10,6 @@ from quickprs.gui import hex_viewer  # noqa: E402
 from quickprs.gui.hex_viewer import HexViewer, byte_at_column  # noqa: E402
 
 
-@pytest.fixture(scope="module")
-def tk_root():
-    try:
-        root = tk.Tk()
-    except tk.TclError as e:
-        pytest.skip(f"no Tk display: {e}")
-    root.withdraw()
-    yield root
-    root.destroy()
-
-
 def test_byte_at_column():
     # hex part: "00 01 02 03 04 05 06 07  08 ... 0F"
     assert [byte_at_column(c) for c in (0, 1, 2, 3, 21, 22, 23)] == [

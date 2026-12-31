@@ -69,6 +69,20 @@ def blank_prs():
     return create_blank_prs()
 
 
+@pytest.fixture(scope="session")
+def tk_root():
+    """One Tk for the whole run. With several in one process, Windows now and
+    then says that a file of Tcl's doesn't exist although it does."""
+    tk = pytest.importorskip("tkinter")
+    try:
+        root = tk.Tk()
+    except tk.TclError as e:
+        pytest.skip(f"no Tk display: {e}")
+    root.withdraw()
+    yield root
+    root.destroy()
+
+
 # ─── Function-scoped fixtures (deep copy for mutation) ────────────
 
 @pytest.fixture

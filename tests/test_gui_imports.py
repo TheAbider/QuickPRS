@@ -43,17 +43,6 @@ Frequency    License    Type    Tone    Alpha Tag    Description    Mode    Tag
 """
 
 
-@pytest.fixture(scope="module")
-def tk_root():
-    try:
-        root = tk.Tk()
-    except tk.TclError as e:
-        pytest.skip(f"no Tk display: {e}")
-    root.withdraw()
-    yield root
-    root.destroy()
-
-
 @pytest.fixture
 def app(tk_root, tmp_path, monkeypatch):
     from quickprs.gui import settings as gui_settings

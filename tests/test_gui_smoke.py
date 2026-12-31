@@ -18,19 +18,6 @@ TESTDATA = Path(__file__).parent / "testdata"
 PAWS = TESTDATA / "PAWSOVERMAWS.PRS"
 
 
-@pytest.fixture(scope="module")
-def tk_root():
-    """One Tk interpreter for the module: creating many in one process
-    fails now and then on Windows ("Tcl wasn't installed properly")."""
-    try:
-        root = tk.Tk()
-    except tk.TclError as e:
-        pytest.skip(f"no Tk display: {e}")
-    root.withdraw()
-    yield root
-    root.destroy()
-
-
 @pytest.fixture
 def app(tk_root, tmp_path, monkeypatch):
     """A QuickPRSApp on a hidden window, with settings in tmp_path."""
@@ -53,6 +40,35 @@ def _change(app, label):
     app.save_undo_snapshot(label)
     edit_personality(app.prs, saved_by=label)
     app.mark_modified()
+
+
+@pytest.mark.parametrize("system", ["Dark", "Light"])
+def test_starts_without_its_theme(tk_root, tmp_path, monkeypatch, system):
+    """A theme whose files can't be read stopped the whole program. It runs
+    with Tk's own look then, which is light, so its texts have to be dark."""
+    from quickprs.gui import app as gui, settings as gui_settings
+    monkeypatch.setattr(gui_settings, "SETTINGS_DIR", tmp_path / "cfg")
+    monkeypatch.setattr(gui_settings, "SETTINGS_FILE",
+                        tmp_path / "cfg" / "settings.json")
+    monkeypatch.setattr(gui, "HAS_SV_TTK", True)
+    monkeypatch.setattr(gui, "sv_ttk", mock.Mock(**{
+        "set_theme.side_effect": tk.TclError("couldn't read file")}),
+        raising=False)
+    monkeypatch.setattr(gui, "HAS_DARKDETECT", True)
+    monkeypatch.setattr(gui, "darkdetect", mock.Mock(**{
+        "theme.return_value": system}), raising=False)
+    top = tk.Toplevel(tk_root)
+    top.withdraw()
+    before = ttk.Style(tk_root).theme_use()
+    try:
+        application = gui.QuickPRSApp(top)
+        assert application.dark_mode is False
+        application._toggle_theme()
+        assert application.dark_mode is False
+        assert str(application.details_text.cget("fg")) == "black"
+    finally:
+        ttk.Style(tk_root).theme_use(before)
+        top.destroy()
 
 
 def test_app_starts(app):
