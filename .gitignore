@@ -34,3 +34,4 @@ tests/testdata/sample_report.html
 # OS
 Thumbs.db
 .DS_Store
+.env
